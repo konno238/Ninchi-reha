@@ -1,0 +1,2449 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>今日のリハビリ 〜ひだまり〜</title>
+<style>
+  :root{
+    --bg:#FAF6EE; --paper:#FFFFFF; --ink:#3A2E22; --ink-soft:#6B5D4E; --line:#EADFCB;
+    --m1:#C0533B; --m1-bg:#F7E6E1;
+    --m2:#6B7F5E; --m2-bg:#E9EEE3;
+    --m3:#4A6FA5; --m3-bg:#E4EAF2;
+    --m4:#C79A1E; --m4-bg:#F5EDD8;
+    --m5:#8B5A8C; --m5-bg:#EFE4EF;
+    --m6:#3E7C6F; --m6-bg:#E2EEEA;
+    --m7:#B0703A; --m7-bg:#F3E7DA;
+    --m8:#5D6BB0; --m8-bg:#E4E6F3;
+    --m9:#4A8B7C; --m9-bg:#E1EFEB;
+    --m10:#A0527A; --m10-bg:#F2E1EA;
+    --m11:#C25B3A; --m11-bg:#F5E2D8;
+    --m12:#7A9E3E; --m12-bg:#EAF0DC;
+    --stamp:#B33A3A; --good:#4A7A4A; --bad:#B33A3A;
+    --gentle:#4A6FA5; --gentle-bg:#E7EEF3;
+    --shadow:0 4px 14px rgba(58,46,34,0.12);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Hiragino Maru Gothic ProN","Yu Gothic","Hiragino Sans","Meiryo",sans-serif;
+    font-size:20px; line-height:1.68; -webkit-tap-highlight-color:transparent; user-select:none; min-height:100vh;
+  }
+  #app{max-width:640px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding-bottom:24px;}
+
+  header.topbar{padding:16px 20px 6px;text-align:center;position:relative;}
+  header.topbar .title{font-size:24px;font-weight:700;letter-spacing:.03em;}
+  header.topbar .title .sun{font-size:22px;margin-right:6px;}
+  .speech-toggle{
+    position:absolute;top:16px;right:18px;background:var(--paper);border:1px solid var(--line);
+    border-radius:14px;padding:8px 12px;font-size:18px;box-shadow:var(--shadow);
+  }
+
+  /* ---- モード切替 ---- */
+  .mode-box{margin:12px 20px 0;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:var(--shadow);}
+  .mode-row{display:flex;gap:8px;margin-bottom:8px;}
+  .mode-btn{flex:1;padding:12px 6px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:16px;font-weight:700;color:var(--ink-soft);}
+  .mode-btn.active{border-color:var(--stamp);color:var(--stamp);background:#FBEDEA;}
+  .mode-hint{font-size:13px;color:var(--ink-soft);line-height:1.5;}
+  .mode-hint b{color:var(--ink);}
+  .mode-more{font-size:13px;color:var(--gentle);text-decoration:underline;background:none;border:none;padding:6px 0 0;}
+
+  .date-card{margin:10px 20px 4px;background:var(--paper);border-radius:22px;box-shadow:var(--shadow);padding:20px 20px;text-align:center;border:1px solid var(--line);}
+  .date-card .big-date{font-size:40px;font-weight:800;color:var(--ink);}
+  .date-card .sub-date{font-size:20px;color:var(--ink-soft);margin-top:2px;}
+  .date-card .season-tag{display:inline-block;margin-top:10px;padding:6px 18px;border-radius:999px;background:var(--m2-bg);color:var(--m2);font-weight:700;font-size:17px;}
+
+  .week-strip{display:flex;justify-content:space-between;gap:6px;margin:16px 20px 4px;}
+  .week-cell{flex:1;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:8px 2px;text-align:center;}
+  .week-cell .wd{font-size:13px;color:var(--ink-soft);}
+  .week-cell .cnt{font-size:18px;font-weight:800;margin-top:2px;}
+  .week-cell.today{border:2px solid var(--stamp);}
+
+  .progress-line{margin:18px 20px 6px;font-size:19px;text-align:center;color:var(--ink-soft);}
+  .progress-line b{color:var(--stamp);font-size:21px;}
+  .all-done-banner{margin:6px 20px 0;background:#FCEFC0;border:2px dashed #C79A1E;color:#7A5B00;border-radius:16px;padding:12px;text-align:center;font-weight:700;font-size:18px;}
+
+  .top-actions{margin:14px 20px 0;}
+  .top-action-btn{
+    display:block;width:100%;background:var(--m3-bg);color:var(--m3);border:1px solid var(--m3);
+    border-radius:16px;padding:14px;font-size:16px;font-weight:800;box-shadow:var(--shadow);
+  }
+
+  /* ---- コンパクトカード共通 ---- */
+  .compact-card{
+    margin:10px 20px 0;background:var(--paper);border:1px solid var(--line);border-radius:18px;
+    box-shadow:var(--shadow);padding:12px 14px;
+  }
+  .cc-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .cc-title{font-size:14px;font-weight:800;color:var(--ink-soft);}
+  .cc-summary{font-size:13px;color:var(--ink-soft);margin-top:2px;}
+  .cc-btn{
+    flex-shrink:0;background:var(--m2-bg);color:var(--m2);border:1px solid var(--m2);
+    border-radius:12px;padding:8px 14px;font-size:14px;font-weight:800;
+  }
+  .cc-stats-row{display:flex;gap:14px;font-size:13px;color:var(--ink-soft);margin-bottom:8px;flex-wrap:wrap;}
+  .cc-stats-row b{color:var(--stamp);}
+  .cc-course-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .cc-pill{
+    padding:7px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);
+    font-size:13px;font-weight:800;color:var(--ink-soft);
+  }
+  .cc-pill.active{border-color:var(--stamp);color:var(--stamp);background:#FBEDEA;}
+  .cc-start-btn{
+    margin-left:auto;background:var(--stamp);color:#fff;border:none;border-radius:12px;
+    padding:9px 16px;font-size:14px;font-weight:800;
+  }
+  .cc-popup{
+    margin-top:10px;background:var(--m2-bg);border:2px solid var(--m2);border-radius:16px;
+    padding:12px 14px;transform:scale(0.85);opacity:0;animation:ccPopupIn .25s ease-out forwards;
+  }
+  @keyframes ccPopupIn{ 0%{transform:scale(0.85);opacity:0;} 100%{transform:scale(1);opacity:1;} }
+  .cc-popup-text{font-size:14px;font-weight:700;color:var(--ink);text-align:center;margin-bottom:10px;}
+  .cc-popup-btns{display:flex;gap:10px;}
+  .cc-popup-btns .big-btn{margin-top:0;min-height:52px;font-size:16px;padding:12px;}
+  .brainmap-preview .bmp-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:2px 0;}
+  .bmp-dot{
+    flex-shrink:0;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:15px;border:2px solid var(--line);background:#fff;
+  }
+  .bmp-dot.done{background:var(--stamp);border-color:var(--stamp);}
+
+  .brainmap-card{
+    margin:18px 20px 4px;background:var(--paper);border:1px solid var(--line);border-radius:22px;
+    box-shadow:var(--shadow);padding:14px 10px 6px;
+  }
+  .brainmap-title{font-size:15px;font-weight:800;text-align:center;color:var(--ink-soft);margin-bottom:6px;}
+  .brainmap-svg-wrap{width:100%;}
+  .brainmap-svg-wrap svg{width:100%;height:auto;display:block;}
+  .bm-node{cursor:pointer;}
+  .bm-node circle.bm-dot{transition:transform .12s ease;}
+  .bm-node:active circle.bm-dot{transform:scale(0.88);}
+  .bm-node text{pointer-events:none;}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 20px;}
+  .tile{position:relative;border-radius:20px;padding:22px 12px 18px;text-align:center;box-shadow:var(--shadow);border:1px solid var(--line);cursor:pointer;background:var(--paper);}
+  .tile:active{transform:scale(0.97);}
+  .tile .icon{font-size:42px;display:block;margin-bottom:8px;}
+  .tile .name{font-size:18px;font-weight:700;}
+  .tile.m1{background:var(--m1-bg);} .tile.m1 .name{color:var(--m1);}
+  .tile.m2{background:var(--m2-bg);} .tile.m2 .name{color:var(--m2);}
+  .tile.m3{background:var(--m3-bg);} .tile.m3 .name{color:var(--m3);}
+  .tile.m4{background:var(--m4-bg);} .tile.m4 .name{color:var(--m4);}
+  .tile.m5{background:var(--m5-bg);} .tile.m5 .name{color:var(--m5);}
+  .tile.m6{background:var(--m6-bg);} .tile.m6 .name{color:var(--m6);}
+  .tile.m7{background:var(--m7-bg);} .tile.m7 .name{color:var(--m7);}
+  .tile.m8{background:var(--m8-bg);} .tile.m8 .name{color:var(--m8);}
+  .tile.m9{background:var(--m9-bg);} .tile.m9 .name{color:var(--m9);}
+  .tile.m10{background:var(--m10-bg);} .tile.m10 .name{color:var(--m10);}
+  .tile.m11{background:var(--m11-bg);} .tile.m11 .name{color:var(--m11);}
+  .tile.m12{background:var(--m12-bg);} .tile.m12 .name{color:var(--m12);}
+
+  .settings-btn{
+    position:absolute;top:16px;left:18px;background:var(--paper);border:1px solid var(--line);
+    border-radius:14px;padding:8px 12px;font-size:18px;box-shadow:var(--shadow);
+  }
+  .settings-list{margin-bottom:18px;}
+  .settings-item{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:var(--paper);border:1px solid var(--line);border-radius:16px;
+    padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow);
+  }
+  .settings-item .si-left{display:flex;align-items:center;gap:10px;}
+  .settings-item .si-icon{font-size:26px;}
+  .settings-item .si-name{font-size:17px;font-weight:700;}
+  .settings-item .si-brain{font-size:12px;color:var(--ink-soft);}
+  .switch{position:relative;width:52px;height:30px;flex-shrink:0;}
+  .switch input{opacity:0;width:0;height:0;}
+  .switch-track{
+    position:absolute;inset:0;background:#D9CDB6;border-radius:999px;transition:.2s;cursor:pointer;
+  }
+  .switch-track:before{
+    content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;
+    transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,0.3);
+  }
+  .switch input:checked + .switch-track{background:var(--good);}
+  .switch input:checked + .switch-track:before{transform:translateX(22px);}
+  .settings-note{font-size:14px;color:var(--ink-soft);margin-bottom:16px;line-height:1.6;}
+  .disclaimer{
+    margin:20px 20px 0;font-size:12px;color:var(--ink-soft);line-height:1.7;
+    border-top:1px solid var(--line);padding-top:14px;
+  }
+  .find-grid{display:grid;gap:10px;margin-bottom:16px;}
+  .find-grid.g4{grid-template-columns:repeat(2,1fr);}
+  .find-grid.g9{grid-template-columns:repeat(3,1fr);}
+  .find-tile{
+    aspect-ratio:1;background:var(--paper);border:2px solid var(--line);border-radius:16px;
+    display:flex;align-items:center;justify-content:center;font-size:40px;box-shadow:var(--shadow);
+  }
+  .find-tile.correct{background:#E4F0E4;border-color:var(--good);}
+  .find-tile.gentle{background:var(--gentle-bg);border-color:var(--gentle);}
+
+  /* ---- リズムタッチ ---- */
+  .rhythm-track{
+    position:relative;height:52px;background:#EFE8D8;border-radius:26px;overflow:hidden;
+    margin:20px 0;border:2px solid var(--line);
+  }
+  .rhythm-zone{
+    position:absolute;top:0;bottom:0;background:rgba(74,122,74,0.25);border-left:2px dashed var(--good);border-right:2px dashed var(--good);
+  }
+  .rhythm-fill{position:absolute;top:0;bottom:0;left:0;background:var(--m11);border-radius:26px;width:0%;}
+  .rhythm-tapbtn{
+    display:block;width:100%;background:var(--m11);color:#fff;border:none;border-radius:20px;
+    padding:24px;font-size:26px;font-weight:900;box-shadow:var(--shadow);
+  }
+  .rhythm-result-row{display:flex;justify-content:center;gap:10px;margin-top:14px;}
+  .rhythm-dot{width:20px;height:20px;border-radius:50%;background:var(--line);}
+  .rhythm-dot.hit{background:var(--good);}
+  .rhythm-dot.miss{background:var(--gentle);}
+
+  /* ---- いろさがし ---- */
+  .color-grid{display:grid;gap:12px;margin-bottom:16px;}
+  .color-grid.g6{grid-template-columns:repeat(3,1fr);}
+  .color-grid.g9{grid-template-columns:repeat(3,1fr);}
+  .color-tile{
+    aspect-ratio:1;border-radius:50%;box-shadow:var(--shadow);border:3px solid rgba(0,0,0,0.05);
+  }
+  .color-tile.found{opacity:0.25;border-color:var(--good);}
+
+  /* ---- タブレット対応 ---- */
+  @media (min-width:768px){
+    #app{max-width:980px;}
+    body{font-size:22px;}
+    .tiles{grid-template-columns:repeat(3,1fr);gap:18px;}
+    .tile.m5{grid-column:auto;}
+    .choices{grid-template-columns:repeat(2,1fr);gap:18px;}
+    .choice-btn{font-size:24px;padding:30px 10px;min-height:88px;}
+    .question-card{padding:36px 30px;}
+    .question-card .qmoji{font-size:84px;}
+    .question-card .qtext{font-size:27px;}
+    .big-btn{font-size:24px;padding:24px;min-height:76px;}
+    .date-card .big-date{font-size:52px;}
+    .match-node{width:120px;height:120px;font-size:42px;}
+    .find-tile{font-size:52px;}
+    .memory-item .moji{font-size:52px;}
+    .memory-grid{grid-template-columns:repeat(5,1fr);}
+    .attention-field{height:420px;}
+    .num-node{width:72px;height:72px;font-size:28px;}
+    .badge-shelf{justify-content:flex-start;}
+    .cal-grid{gap:8px;}
+    .activity-grid{grid-template-columns:repeat(3,1fr);}
+  }
+  @media (min-width:1100px){
+    #app{max-width:1180px;}
+    .tiles{grid-template-columns:repeat(4,1fr);}
+    .choices{grid-template-columns:repeat(2,1fr);max-width:760px;margin:0 auto;}
+  }
+
+  .stamp-mark{position:absolute;top:8px;right:10px;width:44px;height:44px;border:3px solid var(--stamp);border-radius:10px;color:var(--stamp);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;transform:rotate(-14deg);background:rgba(255,255,255,0.6);}
+  .tile-region{
+    position:absolute;top:8px;left:8px;font-size:11px;font-weight:700;line-height:1.3;
+    color:var(--ink-soft);background:rgba(255,255,255,0.65);border-radius:8px;padding:2px 6px;
+    max-width:64%;text-align:left;
+  }
+
+  footer.family-link{text-align:center;margin-top:auto;padding-top:22px;}
+  footer.family-link button{background:none;border:none;color:var(--ink-soft);font-size:15px;text-decoration:underline;padding:10px;}
+
+  .screen{padding:14px 20px 20px;}
+  .screen[hidden]{display:none;}
+  .backbar{
+    display:flex;align-items:center;gap:10px;margin:0 -20px 10px;padding:14px 20px 10px;
+    position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line);
+  }
+  .backbtn{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 18px;font-size:17px;color:var(--ink);box-shadow:var(--shadow);}
+  .module-title{font-size:22px;font-weight:800;}
+
+  .qcounter{text-align:center;color:var(--ink-soft);font-size:16px;margin-bottom:6px;}
+  .question-card{background:var(--paper);border-radius:20px;box-shadow:var(--shadow);border:1px solid var(--line);padding:26px 20px;text-align:center;margin-bottom:16px;}
+  .question-card .qmoji{font-size:64px;margin-bottom:10px;}
+  .question-card .qsvg{margin-bottom:10px;display:flex;justify-content:center;}
+  .question-card .qtext{font-size:22px;font-weight:700;}
+  .question-card .qhint{font-size:16px;color:var(--ink-soft);margin-top:6px;}
+  .replay-btn{margin-top:12px;background:var(--gentle-bg);color:var(--gentle);border:none;border-radius:14px;padding:8px 16px;font-size:16px;font-weight:700;}
+
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .choice-btn{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:22px 8px;font-size:20px;font-weight:700;color:var(--ink);box-shadow:var(--shadow);min-height:66px;}
+  .choice-btn:active{transform:scale(0.96);}
+  .choice-btn.correct{background:#E4F0E4;border-color:var(--good);color:var(--good);}
+  .choice-btn.wrong{background:#F5E2E2;border-color:var(--bad);color:var(--bad);}
+  .choice-btn.gentle{background:var(--gentle-bg);border-color:var(--gentle);color:var(--gentle);}
+
+  .feedback-banner{text-align:center;font-size:20px;font-weight:800;margin:10px 0 4px;min-height:28px;}
+  .feedback-banner.good{color:var(--good);}
+  .feedback-banner.bad{color:var(--bad);}
+  .feedback-banner.gentle{color:var(--gentle);}
+
+  .memory-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
+  .memory-item{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:16px 4px;text-align:center;box-shadow:var(--shadow);}
+  .memory-item .moji{font-size:38px;}
+  .memory-item .lbl{font-size:15px;margin-top:4px;font-weight:700;}
+  .memory-item.selected{background:var(--m3-bg);border-color:var(--m3);}
+  .memory-timer{text-align:center;font-size:18px;color:var(--ink-soft);margin-bottom:8px;}
+
+  .recall-card{text-align:center;}
+  .recall-card .moji{font-size:70px;}
+  .recall-card .lbl{font-size:22px;font-weight:700;margin-top:6px;}
+
+  .big-btn{display:block;width:100%;background:var(--stamp);color:#fff;border:none;border-radius:16px;padding:18px;font-size:21px;font-weight:800;box-shadow:var(--shadow);margin-top:6px;min-height:64px;}
+  .big-btn.secondary{background:var(--paper);color:var(--ink);border:2px solid var(--line);}
+  .big-btn.yesno{width:48%;display:inline-block;}
+  .yesno-row{display:flex;justify-content:space-between;gap:10px;}
+
+  .attention-field{position:relative;height:340px;background:var(--paper);border-radius:20px;border:1px solid var(--line);box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden;}
+  .num-node{position:absolute;width:58px;height:58px;border-radius:50%;background:var(--m4-bg);border:2px solid var(--m4);color:var(--m4);font-size:24px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+  .num-node.done{background:var(--good);border-color:var(--good);color:#fff;opacity:0.5;}
+  .attn-status{text-align:center;font-size:18px;color:var(--ink-soft);margin-bottom:6px;}
+
+  .match-target{background:var(--m4-bg);border:2px solid var(--m4);border-radius:20px;padding:20px;text-align:center;margin-bottom:16px;}
+  .match-target .num{font-size:56px;font-weight:900;color:var(--m4);}
+  .match-row{display:flex;justify-content:center;gap:18px;margin-bottom:16px;flex-wrap:wrap;}
+  .match-node{width:92px;height:92px;border-radius:50%;background:var(--paper);border:3px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;color:var(--ink);box-shadow:var(--shadow);}
+  .match-node.correct{background:#E4F0E4;border-color:var(--good);color:var(--good);}
+  .match-node.gentle{background:var(--gentle-bg);border-color:var(--gentle);color:var(--gentle);}
+
+  .result-wrap{text-align:center;padding-top:20px;}
+  .hanko{width:150px;height:150px;margin:0 auto 18px;border:6px solid var(--stamp);border-radius:18px;color:var(--stamp);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;transform:rotate(-8deg) scale(0);animation:stampIn .5s cubic-bezier(.2,1.4,.5,1) forwards;}
+  @keyframes stampIn{0%{transform:rotate(-8deg) scale(2.2);opacity:0;}60%{transform:rotate(-8deg) scale(0.9);opacity:1;}100%{transform:rotate(-8deg) scale(1);opacity:1;}}
+  .result-msg{font-size:22px;font-weight:800;margin-bottom:6px;}
+  .result-sub{font-size:18px;color:var(--ink-soft);margin-bottom:20px;}
+
+  .fam-title{font-size:22px;font-weight:800;margin-bottom:4px;}
+  .fam-sub{color:var(--ink-soft);font-size:15px;margin-bottom:16px;}
+  .fam-note{background:var(--gentle-bg);color:var(--gentle);border-radius:14px;padding:12px 14px;font-size:15px;margin-bottom:18px;}
+  .criteria-table{width:100%;border-collapse:collapse;margin-bottom:18px;font-size:14px;}
+  .criteria-table th,.criteria-table td{border:1px solid var(--line);padding:8px 6px;text-align:center;}
+  .criteria-table th{background:var(--m2-bg);color:var(--m2);}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:18px;}
+  .cal-cell{aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;font-weight:700;background:#E8DFCB;color:var(--ink-soft);}
+  .cal-cell.lvl1{background:#EAD9C9;color:var(--ink);}
+  .cal-cell.lvl2{background:#E0B99A;color:#fff;}
+  .cal-cell.lvl3{background:#D69A6A;color:#fff;}
+  .cal-cell.lvl4{background:#C9793F;color:#fff;}
+  .cal-cell.lvl5{background:var(--stamp);color:#fff;}
+
+  .stat-row{display:flex;gap:10px;margin-bottom:18px;}
+  .stat-box{flex:1;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center;box-shadow:var(--shadow);}
+  .stat-box .num{font-size:26px;font-weight:800;color:var(--stamp);}
+  .stat-box .lbl{font-size:13px;color:var(--ink-soft);}
+
+  .bar-chart{margin-bottom:22px;}
+  .bar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .bar-row .bname{width:96px;font-size:14px;color:var(--ink-soft);flex-shrink:0;}
+  .bar-track{flex:1;background:#EFE8D8;border-radius:8px;height:18px;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:8px;}
+  .bar-row .bval{width:52px;text-align:right;font-size:14px;font-weight:700;}
+
+  .reset-zone{margin-top:26px;text-align:center;}
+  .reset-zone button{background:none;border:1px solid var(--gentle);color:var(--gentle);border-radius:12px;padding:8px 16px;font-size:14px;}
+
+  /* ---- タップ演出 ---- */
+  .ripple{
+    position:fixed;border-radius:50%;background:rgba(179,58,58,0.35);
+    transform:translate(-50%,-50%) scale(0);pointer-events:none;z-index:9999;
+    width:20px;height:20px;animation:rippleGrow .55s ease-out forwards;
+  }
+  @keyframes rippleGrow{
+    0%{transform:translate(-50%,-50%) scale(0);opacity:.7;}
+    100%{transform:translate(-50%,-50%) scale(9);opacity:0;}
+  }
+  .choice-btn,.big-btn,.tile,.match-node,.num-node,.memory-item{transition:transform .12s ease;}
+  .choice-btn:active,.big-btn:active,.tile:active,.match-node:active{transform:scale(0.90);}
+
+  .confetti-piece{
+    position:fixed;top:0;left:0;font-size:34px;pointer-events:none;z-index:9998;
+    animation:confettiFall 1.4s ease-out forwards;
+  }
+  @keyframes confettiFall{
+    0%{transform:translate(0,0) rotate(0deg) scale(0.6);opacity:1;}
+    100%{transform:var(--tx) var(--ty) rotate(var(--rot)) scale(1.3);opacity:0;}
+  }
+  .ring-burst{
+    position:fixed;top:50%;left:50%;width:40px;height:40px;margin:-20px 0 0 -20px;
+    border:6px solid var(--stamp);border-radius:50%;pointer-events:none;z-index:9996;
+    animation:ringGrow .9s ease-out forwards;
+  }
+  @keyframes ringGrow{
+    0%{transform:scale(0.3);opacity:1;}
+    100%{transform:scale(9);opacity:0;}
+  }
+  .shake{ animation: shakeAnim .4s ease-in-out; }
+  @keyframes shakeAnim{
+    0%,100%{transform:translateX(0);} 20%{transform:translateX(-6px);} 40%{transform:translateX(6px);}
+    60%{transform:translateX(-4px);} 80%{transform:translateX(4px);}
+  }
+
+  /* ---- 降り注ぐ紙吹雪(画面いっぱい) ---- */
+  .confetti-rain{
+    position:fixed;top:-40px;font-size:36px;pointer-events:none;z-index:9998;
+    animation:confettiRainFall linear forwards;
+  }
+  @keyframes confettiRainFall{
+    0%{transform:translateY(0) translateX(0) rotate(0deg);opacity:1;}
+    100%{transform:translateY(var(--fall)) translateX(var(--drift)) rotate(var(--rot2));opacity:0.15;}
+  }
+
+  /* ---- 大きな賞賛オーバーレイ ---- */
+  .praise-overlay{
+    position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    pointer-events:none;z-index:10000;
+  }
+  .praise-text{
+    font-size:clamp(46px, 16vw, 130px);font-weight:900;color:var(--stamp);
+    text-shadow:0 0 18px rgba(255,255,255,0.9), 0 0 36px rgba(255,255,255,0.7), 3px 3px 0 rgba(0,0,0,0.08);
+    transform:scale(0) rotate(-6deg);opacity:0;
+    animation:praisePop .9s cubic-bezier(.2,1.5,.4,1) forwards;
+    -webkit-text-stroke:2px rgba(255,255,255,0.6);
+  }
+  @keyframes praisePop{
+    0%{transform:scale(0.2) rotate(-10deg);opacity:0;}
+    35%{transform:scale(1.25) rotate(3deg);opacity:1;}
+    55%{transform:scale(0.96) rotate(-2deg);opacity:1;}
+    75%{transform:scale(1.05) rotate(0deg);opacity:1;}
+    100%{transform:scale(1) rotate(0deg);opacity:0;}
+  }
+  .praise-glow{
+    position:fixed;inset:0;pointer-events:none;z-index:9995;
+    background:radial-gradient(circle, var(--glow-color, rgba(179,58,58,0.35)), transparent 65%);
+    animation:praiseGlowFade .8s ease-out forwards;
+  }
+  @keyframes praiseGlowFade{0%{opacity:0;}25%{opacity:1;}100%{opacity:0;}}
+  .screen-flash{
+    position:fixed;inset:0;background:radial-gradient(circle,rgba(255,235,180,0.55),transparent 70%);
+    pointer-events:none;z-index:9997;animation:flashPulse .8s ease-out forwards;
+  }
+  @keyframes flashPulse{0%{opacity:0;}30%{opacity:1;}100%{opacity:0;}}
+
+  /* ---- 脳の元気度（継続で明るくなる） ---- */
+  .brainglow-caption{
+    margin:14px 20px 0;background:var(--paper);border:1px solid var(--line);border-radius:20px;
+    box-shadow:var(--shadow);padding:14px 18px;
+  }
+  .brainglow-title{font-size:15px;color:var(--ink-soft);margin-bottom:6px;}
+  .brainglow-title b{color:var(--m2);font-size:18px;}
+  .brainglow-bar{background:#EFE8D8;border-radius:8px;height:12px;overflow:hidden;display:flex;}
+  .brainglow-seg{height:100%;flex:1;background:#E5DCC8;margin-right:2px;}
+  .brainglow-seg:last-child{margin-right:0;}
+  .brainglow-seg.lit{background:var(--m2);}
+  .brainglow-sub{font-size:13px;color:var(--ink-soft);margin-top:6px;}
+
+  .topglow-bar{
+    margin:10px 20px 0;background:var(--paper);border:1px solid var(--line);border-radius:16px;
+    padding:9px 14px;box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;
+  }
+  .topglow-bar .tg-label{font-size:13px;color:var(--ink-soft);white-space:nowrap;}
+  .topglow-bar .tg-label b{color:var(--m2);font-size:15px;}
+  .topglow-bar .tg-bar{flex:1;background:#EFE8D8;border-radius:8px;height:9px;overflow:hidden;display:flex;}
+  .topglow-bar .tg-seg{height:100%;flex:1;background:#E5DCC8;margin-right:2px;}
+  .topglow-bar .tg-seg:last-child{margin-right:0;}
+  .topglow-bar .tg-seg.lit{background:var(--m2);}
+
+  /* ---- 連続記録・バッジ ---- */
+  .streak-row{
+    display:flex;align-items:center;gap:10px;margin:12px 20px 0;
+    background:#FCEFC0;border:1px solid #E7CE7A;border-radius:16px;padding:10px 16px;
+  }
+  .streak-fire{font-size:26px;}
+  .streak-text{font-size:16px;font-weight:800;color:#7A5B00;}
+  .badge-shelf{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;}
+  .badge-item{
+    width:70px;text-align:center;padding:8px 4px;border-radius:14px;background:var(--paper);
+    border:1px solid var(--line);box-shadow:var(--shadow);
+  }
+  .badge-item .bicon{font-size:28px;display:block;}
+  .badge-item .blabel{font-size:11px;color:var(--ink-soft);margin-top:2px;}
+  .badge-item.locked{opacity:0.35;}
+  .badge-item.unlocked{border-color:var(--stamp);}
+
+  /* ---- コース選択・本日の合計 ---- */
+  .session-today{
+    margin:12px 20px 0;text-align:center;font-size:15px;color:var(--ink-soft);
+  }
+  .session-today b{color:var(--m2);font-size:17px;}
+  .course-box{
+    margin:14px 20px 0;background:var(--paper);border:1px solid var(--line);border-radius:20px;
+    box-shadow:var(--shadow);padding:16px 18px;
+  }
+  .course-title{font-size:17px;font-weight:800;text-align:center;margin-bottom:10px;}
+  .course-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;justify-content:center;}
+  .course-btn{
+    flex:1;min-width:64px;padding:12px 6px;border-radius:14px;border:2px solid var(--line);
+    background:var(--bg);font-size:16px;font-weight:800;color:var(--ink-soft);
+  }
+  .course-btn.active{border-color:var(--stamp);color:var(--stamp);background:#FBEDEA;}
+  .course-hint{font-size:13px;color:var(--ink-soft);text-align:center;line-height:1.5;}
+
+  /* ---- セッション進行中の結果画面 ---- */
+  .session-progress{
+    margin:0 0 16px;background:var(--paper);border:1px solid var(--line);border-radius:16px;
+    padding:14px 16px;box-shadow:var(--shadow);
+  }
+  .session-progress .sp-label{font-size:14px;color:var(--ink-soft);margin-bottom:6px;text-align:center;}
+  .session-bar{background:#EFE8D8;border-radius:8px;height:14px;overflow:hidden;}
+  .session-bar-fill{height:100%;background:var(--stamp);border-radius:8px;transition:width .4s;}
+
+  /* ---- 運動・活動記録 ---- */
+  .activity-card{
+    margin:14px 20px 0;background:var(--paper);border:1px solid var(--line);border-radius:20px;
+    box-shadow:var(--shadow);padding:16px 18px;
+  }
+  .activity-card .ac-title{font-size:16px;font-weight:800;margin-bottom:6px;}
+  .activity-card .ac-summary{font-size:14px;color:var(--ink-soft);margin-bottom:10px;line-height:1.6;}
+  .activity-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+  .activity-chip{
+    position:relative;background:var(--paper);border:2px solid var(--line);border-radius:14px;
+    padding:8px 4px;text-align:center;box-shadow:var(--shadow);
+  }
+  .activity-chip .ac-star{position:absolute;top:4px;right:5px;font-size:11px;color:var(--m4);}
+  .activity-chip .ac-icon{font-size:22px;display:block;margin-bottom:2px;}
+  .activity-chip .ac-name{font-size:11px;font-weight:700;line-height:1.2;}
+  .activity-chip.done{background:#E4F0E4;border-color:var(--good);}
+  .activity-chip.done .ac-name{color:var(--good);}
+  .activity-chip .ac-minutes{
+    margin-top:5px;display:flex;align-items:center;justify-content:center;gap:4px;
+  }
+  .ac-min-btn{
+    width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--bg);
+    font-size:13px;font-weight:800;color:var(--ink);
+  }
+  .ac-min-val{font-size:12px;font-weight:700;min-width:36px;}
+
+  /* ---- 活動記録画面：コンパクト表示 ---- */
+  #screen-activity .settings-note{font-size:12px;padding:8px 10px;margin-bottom:10px;}
+  #screen-activity .fam-title{font-size:16px;margin-bottom:4px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <section id="screen-home" class="screen-home">
+    <header class="topbar">
+      <button class="settings-btn" id="settingsBtn">⚙️</button>
+      <button class="speech-toggle" id="speechToggle">🔊</button>
+      <div class="title"><span class="sun">☀️</span>今日のリハビリ</div>
+    </header>
+
+    <div class="topglow-bar" id="topGlowBar"></div>
+
+    <div class="mode-box">
+      <div class="mode-row">
+        <button class="mode-btn" id="modeStdBtn">標準モード（4択）</button>
+        <button class="mode-btn" id="modeEasyBtn">かんたんモード（2択）</button>
+      </div>
+      <div class="mode-hint" id="modeHint"></div>
+    </div>
+
+    <div class="date-card" id="dateCard"></div>
+    <div class="week-strip" id="weekStrip"></div>
+
+    <div class="top-actions">
+      <button class="top-action-btn" id="toFamilyBtnTop">👨‍👩‍👧 ご家族・介護者の方へ（選び方の目安・記録）</button>
+    </div>
+
+    <div class="compact-card" id="activityCardCompact"></div>
+    <div class="compact-card" id="courseCardCompact"></div>
+
+    <div class="progress-line" id="progressLine"></div>
+    <div id="allDoneBanner"></div>
+
+    <div class="compact-card brainmap-preview" id="brainMapPreview"></div>
+
+    <div class="tiles" id="tiles"></div>
+
+    <div class="disclaimer">
+      本アプリは認知症の方のリハビリ支援・認知機能への刺激を目的として作成したものであり、医療機器・医療プログラムではありません。効果を保証するものではなく、実際のケア方針は医師・専門職にご相談ください。長時間続けて取り組む場合は、30〜60分ごとに休憩や水分補給を挟み、疲れた様子が見られたら無理せず切り上げてください。
+    </div>
+  </section>
+
+  <section id="screen-module" class="screen" hidden>
+    <div class="backbar">
+      <button class="backbtn" id="moduleBackBtn">← もどる</button>
+      <div class="module-title" id="moduleTitle"></div>
+    </div>
+    <div class="qcounter" id="qCounter"></div>
+    <div id="moduleBody"></div>
+  </section>
+
+  <section id="screen-result" class="screen" hidden>
+    <div class="result-wrap">
+      <div class="hanko" id="hankoMark">済</div>
+      <div class="result-msg" id="resultMsg"></div>
+      <div class="result-sub" id="resultSub"></div>
+      <div id="sessionProgressBox"></div>
+      <button class="big-btn" id="resultContinueBtn" hidden>つづける</button>
+      <button class="big-btn secondary" id="resultHomeBtn">ホームにもどる</button>
+    </div>
+  </section>
+
+  <section id="screen-family" class="screen" hidden>
+    <div class="backbar">
+      <button class="backbtn" id="familyBackBtn">← もどる</button>
+      <div class="module-title">ご家族・介護者の方へ</div>
+    </div>
+
+    <div class="fam-title">モードを選ぶ目安</div>
+    <div class="fam-sub">下記はあくまで目安です。医師・専門職の評価を優先してください。</div>
+    <table class="criteria-table">
+      <tr><th></th><th>標準モード</th><th>かんたんモード</th></tr>
+      <tr><td>MMSE</td><td>21点以上</td><td>20点以下</td></tr>
+      <tr><td>HDS-R</td><td>21点以上</td><td>20点以下</td></tr>
+      <tr><td>FAST</td><td>stage 3〜4</td><td>stage 5〜6</td></tr>
+      <tr><td>認知症高齢者の<br>日常生活自立度</td><td>Ⅰ〜Ⅱ</td><td>Ⅲ以上</td></tr>
+      <tr><td>目安となる状態</td><td>軽度〜MCI</td><td>中等度〜高度</td></tr>
+    </table>
+    <div class="fam-note">
+      かんたんモードは正解・不正解よりも「参加できたこと」を大切にする、バリデーション療法に近い考え方で作っています。FAST stage 7（高度）やご本人の負担・混乱が大きい場合は、クイズ形式そのものが合わないこともあります。音楽・回想（アルバムを見る、昔の音楽を聴くなど）や、手を動かす簡単な作業など、正誤を問わない関わりを優先してください。
+    </div>
+
+    <div class="fam-note">
+      6種目で、記憶（海馬）・見当識や注意（前頭葉）・計算や言語（頭頂葉・側頭葉）・視覚認知（後頭葉）など、脳のさまざまな働きに刺激を与えることを意識して構成しています。設定画面（⚙️）から、苦手な種目は非表示にすることもできます。
+    </div>
+
+    <div class="fam-title">ご家族・介護者が気をつけたいこと</div>
+    <div class="fam-note">
+      否定しない／怒らない／急がせない／できることは本人に任せる／成功体験を増やす／安心できる環境を整える／毎日の生活リズムを一定に保つ、という関わり方が推奨されています。本アプリのクイズも、正誤よりも「取り組めたこと」を一緒に喜ぶ形でご活用ください。
+    </div>
+
+    <div class="fam-title">リハビリを担う専門職（参考）</div>
+    <div class="fam-note">
+      理学療法士（PT）は歩行・転倒予防・筋力維持、作業療法士（OT）は日常生活動作の維持や回想法・脳トレなど認知面への働きかけ、言語聴覚士（ST）は会話・嚥下機能の維持を専門としています。気になる症状があれば、まずはかかりつけ医やケアマネジャーにご相談ください。
+    </div>
+
+    <div class="fam-title">運動・活動の記録状況</div>
+    <div class="fam-sub">直近28日間で記録された運動・生活活動の状況です</div>
+    <div class="bar-chart" id="famActivityChart"></div>
+
+    <div class="fam-title">脳の元気度・バッジ</div>
+    <div class="fam-sub">5種目すべて完了した日が増えるほど、ホーム画面の脳マップが明るくなっていきます。連続記録に応じてバッジも集まります（記録が途切れても、獲得したバッジは消えません）</div>
+    <div class="brainglow-caption" id="famBrainGlowCaption" style="margin:0 0 14px;"></div>
+    <div class="badge-shelf" id="famBadgeShelf"></div>
+
+    <div class="fam-title">直近の取り組み状況</div>
+    <div class="fam-sub">四角の色が濃いほど、その日たくさんの種目に取り組んでいます</div>
+    <div class="cal-grid" id="famCalGrid"></div>
+
+    <div class="stat-row" id="famStatRow"></div>
+
+    <div class="fam-title">種目別 直近の参加状況</div>
+    <div class="fam-sub">直近に取り組んだ日の平均正答率の目安です</div>
+    <div class="bar-chart" id="famBarChart"></div>
+
+    <div class="reset-zone">
+      <button id="resetDataBtn">記録をすべてリセットする</button>
+    </div>
+  </section>
+  <section id="screen-settings" class="screen" hidden>
+    <div class="backbar">
+      <button class="backbtn" id="settingsBackBtn">← もどる</button>
+      <div class="module-title">表示する種目の設定</div>
+    </div>
+    <div class="settings-note">苦手な種目やお好みに合わない種目は非表示にできます。最低3種目は表示された状態にしてください。</div>
+    <div class="settings-list" id="settingsList"></div>
+  </section>
+  <section id="screen-activity" class="screen" hidden>
+    <div class="backbar">
+      <button class="backbtn" id="activityBackBtn">← もどる</button>
+      <div class="module-title">きょうの運動・活動記録</div>
+    </div>
+    <div class="settings-note">
+      ★は現在のモード（<span id="activityModeLabel"></span>）に特に推奨される活動です。もちろんそれ以外を記録していただいても構いません。タップで記録、もう一度タップで取り消せます。
+    </div>
+    <div class="fam-title">🏃 運動</div>
+    <div class="activity-grid" id="activityExerciseGrid"></div>
+    <div class="fam-title">🧩 非薬物療法・生活活動</div>
+    <div class="activity-grid" id="activityLifeGrid"></div>
+    <div class="fam-note" id="aerobicGoalNote"></div>
+  </section>
+
+  <section id="screen-brainmap" class="screen" hidden>
+    <div class="backbar">
+      <button class="backbtn" id="brainMapBackBtn">← もどる</button>
+      <div class="module-title">脳のつながりマップ</div>
+    </div>
+    <div class="brainglow-caption" id="brainGlowCaptionFull"></div>
+    <div class="brainmap-card" id="brainMapFull"></div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+
+var STORE_KEY = "dementia_rehab_unified_v1";
+var MODULES = [
+  {id:"m1", name:"きょうのこと", icon:"📅", cls:"m1", brain:"前頭葉・頭頂葉（見当識）"},
+  {id:"m2", name:"むかし懐かしクイズ", icon:"🏮", cls:"m2", brain:"側頭葉（回想・エピソード記憶）"},
+  {id:"m3", name:"おぼえてクイズ", icon:"🧠", cls:"m3", brain:"海馬（短期記憶）"},
+  {id:"m4", name:"ちゅういトレーニング", icon:"👆", cls:"m4", brain:"前頭葉（注意・処理速度）"},
+  {id:"m5", name:"けいさんトレーニング", icon:"🧮", cls:"m5", brain:"頭頂葉（計算）"},
+  {id:"m6", name:"みつけてクイズ", icon:"🔍", cls:"m6", brain:"後頭葉（視覚認知）"},
+  {id:"m7", name:"ことば・はんたいことば", icon:"📝", cls:"m7", brain:"側頭葉（言語）"},
+  {id:"m8", name:"きりかえトレーニング", icon:"🔀", cls:"m8", brain:"前頭葉（実行機能・切り替え）"},
+  {id:"m9", name:"せいかつどうさクイズ", icon:"🪥", cls:"m9", brain:"前頭葉（実行機能・ADL手順）"},
+  {id:"m10", name:"きいておぼえてクイズ", icon:"👂", cls:"m10", brain:"側頭葉（聴覚性記憶）"},
+  {id:"m11", name:"リズムタッチ", icon:"🥁", cls:"m11", brain:"運動野・小脳（音楽・リズム）"},
+  {id:"m12", name:"いろさがしクイズ", icon:"🎨", cls:"m12", brain:"頭頂葉・後頭葉（選択性注意）"}
+];
+var MIN_ENABLED = 3;
+function loadEnabled(){
+  try{
+    var raw = localStorage.getItem("rehab_enabled_unified");
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return MODULES.map(function(m){return m.id;});
+}
+function saveEnabled(list){ try{ localStorage.setItem("rehab_enabled_unified", JSON.stringify(list)); }catch(e){} }
+var ENABLED = loadEnabled();
+
+/* ---- 運動・生活活動カタログ（添付資料の重症度別リハビリ内容に基づく） ---- */
+var ACTIVITY_CATALOG = [
+  // 運動
+  {id:"walk", name:"散歩・ウォーキング", icon:"🚶", cat:"exercise", tier:"mild", hasDuration:true, aerobic:true},
+  {id:"strength", name:"筋力トレーニング", icon:"💪", cat:"exercise", tier:"mild", hasDuration:true},
+  {id:"dualtask", name:"デュアルタスク\n（歩きながら計算）", icon:"🔢", cat:"exercise", tier:"mild", hasDuration:true},
+  {id:"ballgame", name:"ボール運動", icon:"🏐", cat:"exercise", tier:"moderate", hasDuration:true},
+  {id:"gait", name:"歩行練習", icon:"👣", cat:"exercise", tier:"moderate", hasDuration:true},
+  {id:"rom", name:"関節可動域訓練", icon:"🦵", cat:"exercise", tier:"severe", hasDuration:true},
+  {id:"sitting", name:"座位保持練習", icon:"🪑", cat:"exercise", tier:"severe", hasDuration:false},
+  {id:"standup", name:"起立練習", icon:"🧍", cat:"exercise", tier:"severe", hasDuration:false},
+  {id:"transfer", name:"移乗訓練", icon:"🤝", cat:"exercise", tier:"severe", hasDuration:false},
+  {id:"breathing", name:"呼吸訓練", icon:"🫁", cat:"exercise", tier:"severe", hasDuration:false},
+  // 非薬物療法・生活活動
+  {id:"reminiscence_life", name:"回想法\n（アルバムなど）", icon:"📷", cat:"life", tier:"moderate", hasDuration:false},
+  {id:"music", name:"音楽療法", icon:"🎵", cat:"life", tier:"moderate", hasDuration:false},
+  {id:"coloring", name:"塗り絵", icon:"🎨", cat:"life", tier:"moderate", hasDuration:false},
+  {id:"origami", name:"折り紙", icon:"🎏", cat:"life", tier:"moderate", hasDuration:false},
+  {id:"housework_training", name:"家事訓練", icon:"🧺", cat:"life", tier:"moderate", hasDuration:false},
+  {id:"swallow", name:"嚥下訓練", icon:"🍵", cat:"life", tier:"severe", hasDuration:false},
+  {id:"sensory", name:"感覚刺激\n（香り・肌触りなど）", icon:"🌿", cat:"life", tier:"severe", hasDuration:false},
+  {id:"diary", name:"日記", icon:"📔", cat:"life", tier:"mild", hasDuration:false},
+  {id:"reading", name:"読書", icon:"📖", cat:"life", tier:"mild", hasDuration:false},
+  {id:"shopping", name:"買い物", icon:"🛍️", cat:"life", tier:"mild", hasDuration:false},
+  {id:"housework", name:"家事", icon:"🧹", cat:"life", tier:"mild", hasDuration:false},
+  {id:"hobby", name:"趣味活動", icon:"🎯", cat:"life", tier:"mild", hasDuration:false},
+  {id:"social", name:"人との交流・社会参加", icon:"👥", cat:"life", tier:"mild", hasDuration:false}
+];
+var AEROBIC_WEEKLY_GOAL = 4;
+function todayActivities(){
+  var log = getLog(todayKey());
+  if(!log.activities) log.activities = {};
+  return log.activities;
+}
+function toggleActivity(id){
+  var acts = todayActivities();
+  if(acts[id] && acts[id].done){ delete acts[id]; }
+  else { acts[id] = { done:true, minutes: (acts[id] && acts[id].minutes) || 15 }; }
+  saveData();
+}
+function adjustActivityMinutes(id, delta){
+  var acts = todayActivities();
+  if(!acts[id]) acts[id] = {done:true, minutes:15};
+  acts[id].minutes = Math.max(5, (acts[id].minutes||15) + delta);
+  saveData();
+}
+function tierForMode(mode){ return mode==="standard" ? "mild" : "moderate"; }
+function countAerobicThisWeek(){
+  var now = new Date(); var n = 0;
+  for(var i=0;i<7;i++){
+    var d = new Date(now.getTime()-i*86400000);
+    var log = DATA.logs[dateKey(d)];
+    if(log && log.activities){
+      var done = Object.keys(log.activities).some(function(id){
+        var a = ACTIVITY_CATALOG.find(function(x){return x.id===id;});
+        return a && a.aerobic && log.activities[id].done;
+      });
+      if(done) n++;
+    }
+  }
+  return n;
+}
+var WEEKDAYS = ["日","月","火","水","木","金","土"];
+
+/* ---- コース(セッション長)選択 ---- */
+var COURSE_OPTIONS = [5,15,30,60,90];
+var SELECTED_COURSE = parseInt(localStorage.getItem("rehab_course_unified")||"15",10);
+var SESSION = null; // {targetMs, startTime, roundsCompleted, order}
+
+var COURSE_POPUP_OPEN = false;
+function renderCourseCardCompact(){
+  var el = document.getElementById("courseCardCompact");
+  if(!el) return;
+  var s = updateBestStreak();
+  var tLog = getLog(todayKey());
+  var sess = tLog.session || {seconds:0, rounds:0};
+  var mins = Math.floor(sess.seconds/60), secs = sess.seconds%60;
+
+  var pills = COURSE_OPTIONS.map(function(min){
+    return '<button class="cc-pill'+(min===SELECTED_COURSE? " active":"")+'" data-min="'+min+'">'+min+'分</button>';
+  }).join("");
+
+  el.innerHTML =
+    '<div class="cc-stats-row">'+
+      '<span>🔥 連続 <b>'+s.current+'</b>日</span>'+
+      '<span>⏱ きょう <b>'+mins+'分'+secs+'秒</b>'+(sess.rounds>0? "（"+sess.rounds+"R）":"")+'</span>'+
+    '</div>'+
+    '<div class="cc-course-row">'+pills+'</div>'+
+    (COURSE_POPUP_OPEN
+      ? '<div class="cc-popup" id="coursePopup">'+
+          '<div class="cc-popup-text">'+SELECTED_COURSE+'分コースをはじめますか？</div>'+
+          '<div class="cc-popup-btns">'+
+            '<button class="big-btn secondary" id="coursePopupBackBtn">戻る</button>'+
+            '<button class="big-btn" id="coursePopupStartBtn">はじめる</button>'+
+          '</div>'+
+        '</div>'
+      : "");
+
+  Array.prototype.forEach.call(el.querySelectorAll(".cc-pill"), function(btn){
+    btn.addEventListener("click", function(){
+      SELECTED_COURSE = parseInt(btn.dataset.min,10);
+      localStorage.setItem("rehab_course_unified", String(SELECTED_COURSE));
+      COURSE_POPUP_OPEN = true;
+      renderCourseCardCompact();
+    });
+  });
+  if(COURSE_POPUP_OPEN){
+    document.getElementById("coursePopupStartBtn").addEventListener("click", function(){
+      COURSE_POPUP_OPEN = false;
+      startSession(SELECTED_COURSE);
+    });
+    document.getElementById("coursePopupBackBtn").addEventListener("click", function(){
+      COURSE_POPUP_OPEN = false;
+      renderCourseCardCompact();
+    });
+  }
+}
+
+function enabledModuleIds(){
+  return MODULES.filter(function(m){ return ENABLED.indexOf(m.id)!==-1; }).map(function(m){return m.id;});
+}
+
+function startSession(minutes){
+  var ids = enabledModuleIds();
+  if(ids.length===0) return;
+  SESSION = { targetMs: minutes*60000, startTime: Date.now(), roundsCompleted:0, order: shuffle(ids) };
+  playNextInSession();
+}
+var SESSION_FAIL_COUNT = 0;
+function playNextInSession(){
+  if(!SESSION) return;
+  if(SESSION_FAIL_COUNT > 20){ console.error("too many consecutive module failures, ending session"); SESSION_FAIL_COUNT = 0; endSession(); return; }
+  if(SESSION.order.length===0) SESSION.order = shuffle(enabledModuleIds());
+  var id = SESSION.order.shift();
+  startModule(id, true);
+}
+function endSession(){
+  SESSION = null;
+  renderHome();
+  showScreen("home");
+}
+
+/* ---- モード ---- */
+var MODE = localStorage.getItem("rehab_mode_unified") || "easy"; // 'standard' | 'easy'
+var MODE_HINTS = {
+  standard: "目安：HDS-R 21点以上／FAST stage3〜4／日常生活自立度Ⅰ〜Ⅱ（軽度〜MCI）。4択で、はっきり正誤を示します。",
+  easy: "目安：HDS-R 20点以下／FAST stage5〜6／日常生活自立度Ⅲ以上（中等度〜高度）。2択・タイマーなし・やさしい表示です。"
+};
+function setMode(m){
+  MODE = m;
+  localStorage.setItem("rehab_mode_unified", m);
+  document.getElementById("modeStdBtn").classList.toggle("active", m==="standard");
+  document.getElementById("modeEasyBtn").classList.toggle("active", m==="easy");
+  document.getElementById("modeHint").textContent = MODE_HINTS[m];
+}
+document.getElementById("modeStdBtn").addEventListener("click", function(){ setMode("standard"); });
+document.getElementById("modeEasyBtn").addEventListener("click", function(){ setMode("easy"); });
+
+/* ---- 音 ---- */
+var actx = null;
+function ac(){ if(!actx){ actx = new (window.AudioContext||window.webkitAudioContext)(); } return actx; }
+function beep(freq, dur, type, vol){
+  try{
+    var c = ac(); var o = c.createOscillator(); var g = c.createGain();
+    o.type = type||"sine"; o.frequency.value = freq; g.gain.value = vol||0.15;
+    o.connect(g); g.connect(c.destination);
+    var t = c.currentTime;
+    g.gain.setValueAtTime(g.gain.value, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t+dur);
+    o.start(t); o.stop(t+dur+0.02);
+  }catch(e){}
+}
+function soundCorrect(){
+  beep(660,0.14,"sine",0.20);
+  setTimeout(function(){beep(880,0.14,"sine",0.20);},90);
+  setTimeout(function(){beep(1320,0.22,"sine",0.20);},180);
+}
+function soundWrong(){ beep(220,0.22,"sine",0.15); }
+function soundGentle(){ beep(520,0.16,"sine",0.13); }
+function soundStamp(){
+  beep(160,0.10,"square",0.22);
+  setTimeout(function(){beep(110,0.30,"square",0.22);},80);
+  setTimeout(function(){beep(660,0.25,"sine",0.14);},120);
+}
+function soundBadge(){
+  [660,880,1100,1320].forEach(function(f,i){ setTimeout(function(){ beep(f,0.20,"sine",0.20); }, i*100); });
+}
+function vibrate(pattern){ try{ if(navigator.vibrate) navigator.vibrate(pattern); }catch(e){} }
+
+/* ---- タップのリップル演出（全ボタン共通） ---- */
+document.addEventListener("pointerdown", function(e){
+  var el = e.target.closest && e.target.closest(".choice-btn,.big-btn,.tile,.match-node,.num-node,.memory-item,.mode-btn");
+  if(!el) return;
+  var r = document.createElement("div");
+  r.className = "ripple";
+  r.style.left = e.clientX+"px";
+  r.style.top = e.clientY+"px";
+  document.body.appendChild(r);
+  setTimeout(function(){ r.remove(); }, 600);
+});
+
+/* ---- 紙吹雪演出 ---- */
+var CONFETTI_EMOJI = ["🎉","✨","⭐","🌸","🎊","💮"];
+function spawnConfetti(count){
+  count = count || 18;
+  var cx = window.innerWidth/2, cy = window.innerHeight*0.35;
+  for(var i=0;i<count;i++){
+    var p = document.createElement("div");
+    p.className = "confetti-piece";
+    p.textContent = CONFETTI_EMOJI[Math.floor(Math.random()*CONFETTI_EMOJI.length)];
+    var angle = Math.random()*Math.PI*2;
+    var dist = 120 + Math.random()*220;
+    var tx = Math.cos(angle)*dist, ty = Math.sin(angle)*dist - 80;
+    p.style.left = cx+"px"; p.style.top = cy+"px";
+    p.style.setProperty("--tx", "translateX("+tx+"px)");
+    p.style.setProperty("--ty", "translateY("+ty+"px)");
+    p.style.setProperty("--rot", (Math.random()*360)+"deg");
+    document.body.appendChild(p);
+    (function(el){ setTimeout(function(){ el.remove(); }, 1500); })(p);
+  }
+}
+function spawnRingBurst(){
+  var r = document.createElement("div");
+  r.className = "ring-burst";
+  document.body.appendChild(r);
+  setTimeout(function(){ r.remove(); }, 950);
+}
+function shakeScreen(){
+  var app = document.getElementById("app");
+  app.classList.remove("shake"); void app.offsetWidth; app.classList.add("shake");
+}
+
+/* ---- 画面いっぱいに降り注ぐ紙吹雪 ---- */
+function spawnConfettiRain(count){
+  count = count || 40;
+  var vh = window.innerHeight;
+  for(var i=0;i<count;i++){
+    var p = document.createElement("div");
+    p.className = "confetti-rain";
+    p.textContent = CONFETTI_EMOJI[Math.floor(Math.random()*CONFETTI_EMOJI.length)];
+    var startX = Math.random()*window.innerWidth;
+    var fall = vh + 100 + Math.random()*200;
+    var drift = (Math.random()*240-120);
+    var dur = 1.4 + Math.random()*1.4;
+    var delay = Math.random()*0.5;
+    p.style.left = startX+"px";
+    p.style.fontSize = (24+Math.random()*22)+"px";
+    p.style.animationDuration = dur+"s";
+    p.style.animationDelay = delay+"s";
+    p.style.setProperty("--fall", fall+"px");
+    p.style.setProperty("--drift", drift+"px");
+    p.style.setProperty("--rot2", (Math.random()*720-360)+"deg");
+    document.body.appendChild(p);
+    (function(el, totalMs){ setTimeout(function(){ el.remove(); }, totalMs); })(p, (dur+delay)*1000+100);
+  }
+}
+
+/* ---- 大きな賞賛オーバーレイ ---- */
+function showPraiseOverlay(text, glowColor){
+  var overlay = document.createElement("div");
+  overlay.className = "praise-overlay";
+  overlay.innerHTML = '<div class="praise-text">'+text+'</div>';
+  document.body.appendChild(overlay);
+  setTimeout(function(){ overlay.remove(); }, 950);
+  var glow = document.createElement("div");
+  glow.className = "praise-glow";
+  if(glowColor) glow.style.setProperty("--glow-color", glowColor);
+  document.body.appendChild(glow);
+  setTimeout(function(){ glow.remove(); }, 850);
+}
+function celebrateCorrect(){
+  showPraiseOverlay("あたり！", "rgba(74,122,74,0.30)");
+  spawnConfettiRain(30);
+  shakeScreen();
+}
+function celebrateBig(){
+  showPraiseOverlay("あたり！", "rgba(199,154,30,0.35)");
+  spawnConfettiRain(60);
+  setTimeout(function(){ spawnConfettiRain(40); }, 300);
+  shakeScreen();
+  spawnRingBurst();
+  setTimeout(spawnRingBurst, 250);
+}
+function screenFlash(){
+  var f = document.createElement("div");
+  f.className = "screen-flash";
+  document.body.appendChild(f);
+  setTimeout(function(){ f.remove(); }, 850);
+}
+
+/* ---- 読み上げ ---- */
+var SPEECH_ON = (localStorage.getItem("rehab_speech_unified") !== "0");
+function updateSpeechBtn(){ document.getElementById("speechToggle").textContent = SPEECH_ON ? "🔊" : "🔇"; }
+function speak(text){
+  if(!SPEECH_ON) return;
+  try{
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "ja-JP"; u.rate = 0.88; u.pitch = 1.0;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+document.getElementById("speechToggle").addEventListener("click", function(){
+  SPEECH_ON = !SPEECH_ON;
+  localStorage.setItem("rehab_speech_unified", SPEECH_ON ? "1":"0");
+  updateSpeechBtn();
+  if(SPEECH_ON) speak("読み上げをオンにしました"); else { try{ window.speechSynthesis.cancel(); }catch(e){} }
+});
+
+/* ---- データ ---- */
+function loadData(){ try{ var raw = localStorage.getItem(STORE_KEY); if(raw) return JSON.parse(raw); }catch(e){} return {logs:{}}; }
+function saveData(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(DATA)); }catch(e){} }
+var DATA = loadData();
+
+function pad2(n){ return (n<10? "0":"")+n; }
+function dateKey(d){ return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate()); }
+function todayKey(){ return dateKey(new Date()); }
+function getLog(key){ if(!DATA.logs[key]) DATA.logs[key] = {}; return DATA.logs[key]; }
+function seasonOf(month){ if(month>=3&&month<=5)return"春"; if(month>=6&&month<=8)return"夏"; if(month>=9&&month<=11)return"秋"; return"冬"; }
+function timeOfDayOf(hour){ if(hour>=5&&hour<10)return"朝"; if(hour>=10&&hour<16)return"昼"; if(hour>=16&&hour<19)return"夕方"; return"夜"; }
+function shuffle(arr){ var a=arr.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; }
+function pickN(arr, n){ return shuffle(arr).slice(0,n); }
+
+/* ---- つづける仕組み：脳の元気度・連続記録・バッジ ---- */
+var ZONE_STEP_DAYS = 2;
+var BADGE_LEVELS = [
+  {days:3, icon:"🥉", label:"3日"},
+  {days:7, icon:"🥈", label:"1週間"},
+  {days:14, icon:"🎖️", label:"2週間"},
+  {days:30, icon:"🥇", label:"1か月"},
+  {days:60, icon:"🏆", label:"2か月"},
+  {days:100, icon:"👑", label:"100日"}
+];
+function countFullDays(){
+  var n = 0;
+  var threshold = ENABLED.length;
+  Object.keys(DATA.logs).forEach(function(key){
+    var log = DATA.logs[key];
+    var cnt = MODULES.filter(function(m){return log[m.id] && log[m.id].completed;}).length;
+    if(cnt >= threshold) n++;
+  });
+  return n;
+}
+function unlockedZoneCount(){
+  var zoneTotal = (typeof BM_BANDS !== "undefined") ? BM_BANDS.length : 5;
+  return Math.min(zoneTotal, Math.floor(countFullDays() / ZONE_STEP_DAYS));
+}
+function computeCurrentStreak(){
+  var streak = 0;
+  var now = new Date();
+  for(var i=0;i<3650;i++){
+    var d = new Date(now.getTime() - i*86400000);
+    var key = dateKey(d);
+    var log = DATA.logs[key];
+    var cnt = log ? MODULES.filter(function(m){return log[m.id] && log[m.id].completed;}).length : 0;
+    if(cnt > 0) streak++;
+    else if(i===0) continue; // 今日はまだ何もしていなくても連続記録は継続扱い
+    else break;
+  }
+  return streak;
+}
+function updateBestStreak(){
+  var cur = computeCurrentStreak();
+  if(!DATA.bestStreak || cur > DATA.bestStreak){ DATA.bestStreak = cur; saveData(); }
+  return {current: cur, best: DATA.bestStreak || 0};
+}
+function renderTopGlowBar(){
+  var el = document.getElementById("topGlowBar");
+  if(!el) return;
+  var zoneTotal = BM_BANDS.length;
+  var unlocked = unlockedZoneCount();
+  var segs = "";
+  for(var i=0;i<zoneTotal;i++){ segs += '<div class="tg-seg'+(i<unlocked? " lit":"")+'"></div>'; }
+  el.innerHTML =
+    '<span class="tg-label">🧠 脳の元気度 <b>'+unlocked+'/'+zoneTotal+'</b></span>'+
+    '<div class="tg-bar">'+segs+'</div>';
+}
+function renderBrainGlowCaption(elId){
+  var el = document.getElementById(elId);
+  if(!el) return;
+  var zoneTotal = BM_BANDS.length;
+  var unlocked = unlockedZoneCount();
+  var totalFull = countFullDays();
+  var daysToNext = zoneTotal>unlocked ? (ZONE_STEP_DAYS - (totalFull % ZONE_STEP_DAYS)) % ZONE_STEP_DAYS || ZONE_STEP_DAYS : 0;
+  var segs = "";
+  for(var i=0;i<zoneTotal;i++){ segs += '<div class="brainglow-seg'+(i<unlocked? " lit":"")+'"></div>'; }
+  var sub = unlocked>=zoneTotal
+    ? "脳のすべての部位が元気に活動しています！"
+    : "つぎの部位が明るくなるまで、あと"+daysToNext+"日（全種目達成の日を積み重ねましょう）";
+  el.innerHTML =
+    '<div class="brainglow-title">🧠 脳の元気度　<b>'+unlocked+' / '+zoneTotal+'</b></div>'+
+    '<div class="brainglow-bar">'+segs+'</div>'+
+    '<div class="brainglow-sub">'+sub+'</div>';
+}
+function renderStreakRow(elId){
+  var el = document.getElementById(elId);
+  if(!el) return;
+  var s = updateBestStreak();
+  el.innerHTML =
+    '<div class="streak-fire">🔥</div>'+
+    '<div class="streak-text">連続 '+s.current+' 日 取り組み中（最高記録 '+s.best+' 日）</div>';
+}
+function renderBadgeShelf(elId){
+  var el = document.getElementById(elId);
+  if(!el) return;
+  var best = (updateBestStreak()).best;
+  el.innerHTML = "";
+  BADGE_LEVELS.forEach(function(b){
+    var unlocked = best >= b.days;
+    var div = document.createElement("div");
+    div.className = "badge-item " + (unlocked? "unlocked":"locked");
+    div.innerHTML = '<span class="bicon">'+b.icon+'</span><div class="blabel">'+b.label+'</div>';
+    el.appendChild(div);
+  });
+}
+var _lastBadgeCount = parseInt(localStorage.getItem("rehab_badge_count_unified")||"0",10);
+function checkNewBadge(){
+  var best = (updateBestStreak()).best;
+  var unlockedCount = BADGE_LEVELS.filter(function(b){return best>=b.days;}).length;
+  if(unlockedCount > _lastBadgeCount){
+    _lastBadgeCount = unlockedCount;
+    localStorage.setItem("rehab_badge_count_unified", String(unlockedCount));
+    return true;
+  }
+  return false;
+}
+
+/* ---- 運動・活動記録の描画 ---- */
+function renderActivityCardCompact(){
+  var el = document.getElementById("activityCardCompact");
+  if(!el) return;
+  var acts = todayActivities();
+  var doneCount = Object.keys(acts).filter(function(id){return acts[id].done;}).length;
+  var aerobicWeek = countAerobicThisWeek();
+  el.innerHTML =
+    '<div class="cc-row">'+
+      '<div><div class="cc-title">🏃 きょうの運動・活動記録</div>'+
+      '<div class="cc-summary">記録 <b>'+doneCount+'</b>件／有酸素 今週 <b>'+aerobicWeek+'</b>／'+AEROBIC_WEEKLY_GOAL+'回</div></div>'+
+      '<button class="cc-btn" id="activityOpenBtn">記録する</button>'+
+    '</div>';
+  document.getElementById("activityOpenBtn").addEventListener("click", function(){ renderActivityScreen(); showScreen("activity"); });
+}
+function renderActivityChip(item){
+  var acts = todayActivities();
+  var a = acts[item.id];
+  var done = a && a.done;
+  var recommended = MODE==="standard" ? (item.tier==="mild") : (item.tier==="moderate" || item.tier==="severe");
+  var div = document.createElement("div");
+  div.className = "activity-chip" + (done? " done":"");
+  div.innerHTML =
+    (recommended ? '<span class="ac-star">★</span>' : '') +
+    '<span class="ac-icon">'+item.icon+'</span>'+
+    '<div class="ac-name">'+item.name.replace(/\n/g,"<br>")+'</div>'+
+    (item.hasDuration && done ? '<div class="ac-minutes"><button class="ac-min-btn" data-act="minus">－</button><span class="ac-min-val">'+(a.minutes||15)+'分</span><button class="ac-min-btn" data-act="plus">＋</button></div>' : '');
+  div.addEventListener("click", function(e){
+    if(e.target.closest(".ac-min-btn")) return;
+    toggleActivity(item.id);
+    if((acts[item.id] && acts[item.id].done)) { soundCorrect(); vibrate([20]); spawnConfetti(6); }
+    renderActivityScreen();
+    renderActivityCardCompact();
+  });
+  if(item.hasDuration && done){
+    div.querySelectorAll(".ac-min-btn").forEach(function(btn){
+      btn.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        adjustActivityMinutes(item.id, btn.dataset.act==="plus" ? 5 : -5);
+        renderActivityScreen();
+        renderActivityCardCompact();
+      });
+    });
+  }
+  return div;
+}
+function renderActivityScreen(){
+  document.getElementById("activityModeLabel").textContent = MODE==="standard" ? "標準（軽度〜MCI向け）" : "かんたん（中等度〜高度向け）";
+  var exGrid = document.getElementById("activityExerciseGrid"); exGrid.innerHTML = "";
+  var lifeGrid = document.getElementById("activityLifeGrid"); lifeGrid.innerHTML = "";
+  ACTIVITY_CATALOG.filter(function(a){return a.cat==="exercise";}).forEach(function(item){ exGrid.appendChild(renderActivityChip(item)); });
+  ACTIVITY_CATALOG.filter(function(a){return a.cat==="life";}).forEach(function(item){ lifeGrid.appendChild(renderActivityChip(item)); });
+  var aerobicWeek = countAerobicThisWeek();
+  document.getElementById("aerobicGoalNote").innerHTML =
+    '有酸素運動（散歩・ウォーキングなど）は週'+AEROBIC_WEEKLY_GOAL+'回、1回20〜40分が目安とされています。今週は現在 <b>'+aerobicWeek+'</b> ／ '+AEROBIC_WEEKLY_GOAL+' 回です。';
+}
+document.getElementById("activityBackBtn").addEventListener("click", function(){ renderHome(); showScreen("home"); });
+
+/* ---- 画面切り替え ---- */
+var screens = {
+  home: document.getElementById("screen-home"), module: document.getElementById("screen-module"),
+  result: document.getElementById("screen-result"), family: document.getElementById("screen-family"),
+  settings: document.getElementById("screen-settings"), activity: document.getElementById("screen-activity"),
+  brainmap: document.getElementById("screen-brainmap")
+};
+function showScreen(name){
+  var wasHomeVisible = !screens.home.hasAttribute("hidden");
+  if(wasHomeVisible && name!=="home"){ HOME_SCROLL_Y = window.scrollY || window.pageYOffset || 0; }
+  Object.keys(screens).forEach(function(k){ if(k===name) screens[k].removeAttribute("hidden"); else screens[k].setAttribute("hidden",""); });
+  if(name==="home"){ window.scrollTo(0, HOME_SCROLL_Y||0); }
+  else { window.scrollTo(0,0); }
+}
+var HOME_SCROLL_Y = 0;
+
+/* ---- 脳マップ（帯状レイアウトで重なりゼロに・デフォルメ版） ---- */
+var BM_BANDS = [
+  {id:"frontal", label:"前頭葉", zoneColor:"#C0533B", ids:["m4","m8","m9"]},
+  {id:"parietal", label:"頭頂葉", zoneColor:"#C79A1E", ids:["m1","m5","m12"]},
+  {id:"temporal", label:"側頭葉", zoneColor:"#B0703A", ids:["m2","m3","m7","m10"]},
+  {id:"occipital", label:"後頭葉", zoneColor:"#3E7C6F", ids:["m6"]},
+  {id:"cerebellum", label:"運動野・小脳", zoneColor:"#C25B3A", ids:["m11"]}
+];
+var BM_MOD_BY_ID = null;
+function bmModuleById(id){
+  if(!BM_MOD_BY_ID){ BM_MOD_BY_ID = {}; MODULES.forEach(function(m){ BM_MOD_BY_ID[m.id] = m; }); }
+  return BM_MOD_BY_ID[id];
+}
+function renderBrainMap(){
+  var el = document.getElementById("brainMapFull");
+  if(!el) return;
+  var enabledIds = MODULES.filter(function(m){ return ENABLED.indexOf(m.id)!==-1; }).map(function(m){return m.id;});
+  var tLog = getLog(todayKey());
+  var unlocked = unlockedZoneCount();
+
+  var VIEW_W = 300, MARGIN_X = 14, BAND_W = VIEW_W - MARGIN_X*2;
+  var HEADER_H = 22, BAND_H = 62, GAP = 16;
+  var BLOCK_H = HEADER_H + BAND_H + GAP;
+
+  var svgBody = "";
+  var nodePositions = {};
+  var y = 12;
+  var visibleBands = BM_BANDS.map(function(b){
+    return { def:b, ids: b.ids.filter(function(id){ return enabledIds.indexOf(id)!==-1; }) };
+  }).filter(function(b){ return b.ids.length>0; });
+
+  visibleBands.forEach(function(band, zi){
+    var b = band.def;
+    var lit = zi < unlocked;
+    var fill = lit ? b.zoneColor : "#DCD3BE";
+    var headerY = y + HEADER_H - 6;
+    var bandY = y + HEADER_H;
+
+    svgBody += '<text x="'+MARGIN_X+'" y="'+headerY+'" font-size="14" font-weight="800" fill="'+(lit? "#3A2E22":"#8A7F6A")+'">'+b.label+'</text>';
+    svgBody += '<rect x="'+MARGIN_X+'" y="'+bandY+'" width="'+BAND_W+'" height="'+BAND_H+'" rx="'+(BAND_H/2)+'" fill="'+fill+'" opacity="'+(lit? "0.9":"0.5")+'"/>';
+
+    var n = band.ids.length;
+    var cyBand = bandY + BAND_H/2;
+    var r = n>=4 ? 17 : (n<=1 ? 22 : 19);
+    band.ids.forEach(function(id, i){
+      var cx = n===1 ? MARGIN_X + 40 : MARGIN_X + (BAND_W/(n+1))*(i+1);
+      nodePositions[id] = {x:cx, y:cyBand};
+    });
+
+    svgBody += '<g>';
+    band.ids.forEach(function(id){
+      var m = bmModuleById(id);
+      var p = nodePositions[id];
+      var done = tLog[id] && tLog[id].completed;
+      var colorVar = "var(--"+m.cls+")";
+      var isHippo = (id==="m3");
+      svgBody += '<g class="bm-node" data-id="'+id+'">';
+      if(isHippo){
+        svgBody += '<circle cx="'+p.x+'" cy="'+p.y+'" r="'+(r+4)+'" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3,3" opacity="0.9"/>';
+      }
+      svgBody += '<circle cx="'+p.x+'" cy="'+p.y+'" r="'+r+'" fill="'+(done? colorVar : "#fff")+'" stroke="'+colorVar+'" stroke-width="3"/>';
+      svgBody += '<text x="'+p.x+'" y="'+(p.y+6)+'" text-anchor="middle" font-size="'+(r+2)+'">'+m.icon+'</text>';
+      if(done){
+        svgBody += '<circle cx="'+(p.x+r-4)+'" cy="'+(p.y-r+4)+'" r="9" fill="var(--stamp)" stroke="#fff" stroke-width="2"/>';
+        svgBody += '<text x="'+(p.x+r-4)+'" y="'+(p.y-r+7)+'" text-anchor="middle" font-size="10" fill="#fff">済</text>';
+      }
+      svgBody += '</g>';
+      // 1種目だけの帯は横にフルネームを添える(スペースに余裕があるため)
+      if(n===1){
+        svgBody += '<text x="'+(p.x+r+14)+'" y="'+(p.y+5)+'" font-size="14" font-weight="700" fill="'+(lit? "#fff":"#5A5140")+'">'+m.name+'</text>';
+      }
+    });
+    svgBody += '</g>';
+
+    y = bandY + BAND_H + GAP;
+  });
+
+  var totalH = y + 4;
+  var svg = '<svg viewBox="0 0 '+VIEW_W+' '+totalH+'" xmlns="http://www.w3.org/2000/svg">'+svgBody+'</svg>';
+
+  el.innerHTML =
+    '<div class="brainmap-title">🧠 脳のつながりマップ</div>'+
+    '<div class="brainmap-svg-wrap">'+svg+'</div>';
+
+  Array.prototype.forEach.call(el.querySelectorAll(".bm-node"), function(node){
+    node.addEventListener("click", function(){ startModule(node.dataset.id); });
+  });
+}
+
+/* ---- 脳マップのコンパクトプレビュー(ホーム画面用) ---- */
+function renderBrainMapPreview(){
+  var el = document.getElementById("brainMapPreview");
+  if(!el) return;
+  var enabledMods = MODULES.filter(function(m){ return ENABLED.indexOf(m.id)!==-1; });
+  var tLog = getLog(todayKey());
+  var unlocked = unlockedZoneCount();
+  var zoneTotal = BM_BANDS.length;
+  var dots = enabledMods.map(function(m){
+    var done = tLog[m.id] && tLog[m.id].completed;
+    var colorVar = "var(--"+m.cls+")";
+    return '<div class="bmp-dot'+(done? " done":"")+'" style="'+(done? "":"border-color:"+colorVar+";")+'" title="'+m.name+'">'+m.icon+'</div>';
+  }).join("");
+  el.innerHTML =
+    '<div class="cc-row">'+
+      '<div class="cc-title">🧠 脳のつながりマップ</div>'+
+      '<button class="cc-btn" id="brainMapOpenBtn">くわしく見る</button>'+
+    '</div>'+
+    '<div class="bmp-row">'+dots+'</div>';
+  document.getElementById("brainMapOpenBtn").addEventListener("click", function(){
+    renderBrainMap();
+    renderBrainGlowCaption("brainGlowCaptionFull");
+    showScreen("brainmap");
+  });
+  Array.prototype.forEach.call(el.querySelectorAll(".bmp-dot"), function(dot, i){
+    dot.addEventListener("click", function(){ startModule(enabledMods[i].id); });
+  });
+}
+document.getElementById("brainMapBackBtn").addEventListener("click", function(){ renderHome(); showScreen("home"); });
+
+/* ---- ホーム ---- */
+function renderHome(){
+  COURSE_POPUP_OPEN = false;
+  var now = new Date();
+  document.getElementById("dateCard").innerHTML =
+    '<div class="big-date">'+(now.getMonth()+1)+'月'+now.getDate()+'日</div>'+
+    '<div class="sub-date">'+now.getFullYear()+'年 ・ '+WEEKDAYS[now.getDay()]+'曜日</div>'+
+    '<div class="season-tag">'+seasonOf(now.getMonth()+1)+'　'+timeOfDayOf(now.getHours())+'</div>';
+
+  var strip = document.getElementById("weekStrip");
+  strip.innerHTML = "";
+  for(var i=6;i>=0;i--){
+    var d = new Date(now.getTime() - i*86400000);
+    var key = dateKey(d);
+    var log = DATA.logs[key] || {};
+    var cnt = MODULES.filter(function(m){return log[m.id] && log[m.id].completed;}).length;
+    var cell = document.createElement("div");
+    cell.className = "week-cell" + (i===0? " today":"");
+    cell.innerHTML = '<div class="wd">'+WEEKDAYS[d.getDay()]+'</div><div class="cnt">'+(cnt>0? cnt+"個":"・")+'</div>';
+    strip.appendChild(cell);
+  }
+
+  var tLog = getLog(todayKey());
+  var enabledMods = MODULES.filter(function(m){ return ENABLED.indexOf(m.id) !== -1; });
+  var doneCount = enabledMods.filter(function(m){return tLog[m.id] && tLog[m.id].completed;}).length;
+  document.getElementById("progressLine").innerHTML = '今日はここまで <b>'+doneCount+'</b> / '+enabledMods.length+' 個できました';
+  document.getElementById("allDoneBanner").innerHTML = doneCount===enabledMods.length
+    ? '<div class="all-done-banner">🎉 今日は全部そろいました。よくがんばりました！</div>' : "";
+
+  renderTopGlowBar();
+  renderActivityCardCompact();
+  renderCourseCardCompact();
+  renderBrainMapPreview();
+  if(checkNewBadge()){
+    setTimeout(function(){
+      soundBadge(); vibrate([50,80,50]);
+      showPraiseOverlay("バッジ獲得！", "rgba(179,58,58,0.35)");
+      spawnConfettiRain(45);
+      document.getElementById("allDoneBanner").insertAdjacentHTML("afterend",
+        '<div class="all-done-banner" style="margin:10px 20px 0;">🏅 新しいバッジを獲得しました！家族画面で確認できます</div>');
+    }, 300);
+  }
+
+  var tiles = document.getElementById("tiles");
+  tiles.innerHTML = "";
+  MODULES.filter(function(m){ return ENABLED.indexOf(m.id) !== -1; }).forEach(function(m){
+    var done = tLog[m.id] && tLog[m.id].completed;
+    var div = document.createElement("div");
+    div.className = "tile "+m.cls;
+    var regionLabel = (m.brain||"").split(/[（(]/)[0];
+    div.innerHTML =
+      '<div class="tile-region">'+regionLabel+'</div>'+
+      (done? '<div class="stamp-mark">済</div>' : "") +
+      '<span class="icon">'+m.icon+'</span><div class="name">'+m.name+'</div>';
+    div.addEventListener("click", function(mm){ return function(){ startModule(mm.id); }; }(m));
+    tiles.appendChild(div);
+  });
+
+  setMode(MODE);
+}
+
+document.getElementById("settingsBtn").addEventListener("click", function(){ renderSettings(); showScreen("settings"); });
+document.getElementById("settingsBackBtn").addEventListener("click", function(){ renderHome(); showScreen("home"); });
+function renderSettings(){
+  var list = document.getElementById("settingsList");
+  list.innerHTML = "";
+  MODULES.forEach(function(m){
+    var checked = ENABLED.indexOf(m.id) !== -1;
+    var item = document.createElement("div");
+    item.className = "settings-item";
+    item.innerHTML =
+      '<div class="si-left"><span class="si-icon">'+m.icon+'</span><div><div class="si-name">'+m.name+'</div><div class="si-brain">'+m.brain+'</div></div></div>'+
+      '<label class="switch"><input type="checkbox" '+(checked?"checked":"")+' data-id="'+m.id+'"><span class="switch-track"></span></label>';
+    list.appendChild(item);
+  });
+  Array.prototype.forEach.call(list.querySelectorAll("input[type=checkbox]"), function(cb){
+    cb.addEventListener("change", function(){
+      var id = cb.dataset.id;
+      var isOn = cb.checked;
+      var currentlyOn = ENABLED.slice();
+      if(!isOn && currentlyOn.length <= MIN_ENABLED && currentlyOn.indexOf(id)!==-1){
+        cb.checked = true;
+        alert("最低"+MIN_ENABLED+"種目は表示しておく必要があります");
+        return;
+      }
+      if(isOn && ENABLED.indexOf(id)===-1) ENABLED.push(id);
+      if(!isOn) ENABLED = ENABLED.filter(function(x){return x!==id;});
+      saveEnabled(ENABLED);
+    });
+  });
+}
+
+/* ---- モジュール実行 ---- */
+var CURRENT = null;
+function startModule(id, inSession){
+  var def = MODULE_DEFS[id];
+  var setupData;
+  try{
+    setupData = def.setup(MODE);
+  }catch(e){
+    console.error("module setup failed:", id, e);
+    if(inSession){
+      SESSION_FAIL_COUNT++;
+      // このラウンドはスキップして次の種目へ（ページが変わらなくなるのを防止）
+      playNextInSession();
+    } else {
+      renderHome(); showScreen("home");
+    }
+    return;
+  }
+  SESSION_FAIL_COUNT = 0;
+  CURRENT = { id:id, def:def, idx:0, correct:0, total:0, startTime:Date.now(), mode:MODE, data: setupData, inSession: !!inSession };
+  document.getElementById("moduleTitle").textContent = def.meta.name;
+  showScreen("module");
+  try{
+    def.renderStep(CURRENT);
+  }catch(e){
+    console.error("renderStep failed:", id, e);
+    document.getElementById("moduleBody").innerHTML =
+      '<div class="question-card"><div class="qtext">読み込みに失敗しました。「もどる」を押してホームからやり直してください。</div></div>';
+  }
+}
+document.getElementById("moduleBackBtn").addEventListener("click", function(){
+  try{ window.speechSynthesis.cancel(); }catch(e){}
+  if(CURRENT && CURRENT.data && CURRENT.data.rafId){ try{ cancelAnimationFrame(CURRENT.data.rafId); }catch(e){} }
+  var wasInSession = CURRENT && CURRENT.inSession;
+  CURRENT = null;
+  if(wasInSession) SESSION = null;
+  renderHome(); showScreen("home");
+});
+
+function finishModule(){
+  var key = todayKey();
+  var log = getLog(key);
+  var timeSec = Math.round((Date.now()-CURRENT.startTime)/1000);
+  var prev = log[CURRENT.id];
+  log[CURRENT.id] = { completed:true, correct:CURRENT.correct, total:CURRENT.total, timeSec:timeSec, mode:CURRENT.mode, lastAt:Date.now(), attempts: prev? (prev.attempts||1)+1 : 1 };
+  log.session = log.session || {seconds:0, rounds:0};
+  log.session.seconds += timeSec;
+  log.session.rounds += 1;
+  saveData();
+  if(SESSION) SESSION.roundsCompleted++;
+  showResult();
+}
+
+var PRAISE = ["よくできました！","参加できてすばらしいです！","その調子です！","がんばりましたね！","すてきな時間でした！"];
+function showResult(){
+  var msg = document.getElementById("resultMsg");
+  var sub = document.getElementById("resultSub");
+  var p = PRAISE[Math.floor(Math.random()*PRAISE.length)];
+  msg.textContent = p;
+  if(CURRENT.mode === "standard" && CURRENT.total>0){
+    var rate = Math.round(CURRENT.correct/CURRENT.total*100);
+    sub.textContent = CURRENT.total+'問中 '+CURRENT.correct+'問 できました（正答率 '+rate+'%）';
+  } else {
+    sub.textContent = "きょうも取り組んでいただき、ありがとうございました";
+  }
+  document.getElementById("hankoMark").style.animation = "none";
+  void document.getElementById("hankoMark").offsetWidth;
+  document.getElementById("hankoMark").style.animation = "";
+
+  var progressBox = document.getElementById("sessionProgressBox");
+  var continueBtn = document.getElementById("resultContinueBtn");
+  var homeBtn = document.getElementById("resultHomeBtn");
+  if(SESSION){
+    var elapsed = Date.now() - SESSION.startTime;
+    var pct = Math.min(100, Math.round(elapsed / SESSION.targetMs * 100));
+    var remainMin = Math.max(0, Math.ceil((SESSION.targetMs - elapsed)/60000));
+    progressBox.innerHTML =
+      '<div class="session-progress"><div class="sp-label">今日のコース：残り約 '+remainMin+' 分（'+SESSION.roundsCompleted+'ラウンド終了）</div>'+
+      '<div class="session-bar"><div class="session-bar-fill" style="width:'+pct+'%;"></div></div></div>';
+    if(elapsed >= SESSION.targetMs){
+      continueBtn.setAttribute("hidden","");
+      homeBtn.textContent = "コース終了・ホームへ";
+      homeBtn.classList.remove("secondary");
+    } else {
+      continueBtn.removeAttribute("hidden");
+      homeBtn.textContent = "ここで終了する";
+      homeBtn.classList.add("secondary");
+    }
+  } else {
+    progressBox.innerHTML = "";
+    continueBtn.setAttribute("hidden","");
+    homeBtn.textContent = "ホームにもどる";
+    homeBtn.classList.remove("secondary");
+  }
+
+  showScreen("result");
+  soundStamp();
+  vibrate([40,60,40]);
+  spawnConfettiRain(35);
+  spawnRingBurst();
+  speak(p);
+
+  var tLog = getLog(todayKey());
+  var enabledMods = MODULES.filter(function(m){ return ENABLED.indexOf(m.id) !== -1; });
+  var doneNow = enabledMods.filter(function(m){return tLog[m.id] && tLog[m.id].completed;}).length;
+  if(doneNow === enabledMods.length){
+    setTimeout(function(){
+      screenFlash(); shakeScreen(); soundBadge(); vibrate([50,80,50,80,50]);
+      showPraiseOverlay("全種目クリア！", "rgba(199,154,30,0.4)");
+      spawnConfettiRain(70);
+      spawnRingBurst(); setTimeout(spawnRingBurst, 250);
+    }, 500);
+  }
+}
+document.getElementById("resultContinueBtn").addEventListener("click", function(){ playNextInSession(); });
+document.getElementById("resultHomeBtn").addEventListener("click", function(){ endSession(); });
+
+/* ---- 共通：選択式クイズの1問描画（モードで見た目/フィードバックが変化） ---- */
+function renderChoiceQuestion(ctx, q, onAnswer){
+  var body = document.getElementById("moduleBody");
+  document.getElementById("qCounter").textContent = "問題 "+(ctx.idx+1)+" / "+ctx.data.questions.length;
+  var html = '<div class="question-card">';
+  if(q.svg) html += '<div class="qsvg">'+q.svg+'</div>';
+  else if(q.emoji) html += '<div class="qmoji">'+q.emoji+'</div>';
+  html += '<div class="qtext">'+q.text+'</div>';
+  if(q.hint) html += '<div class="qhint">'+q.hint+'</div>';
+  html += '<button class="replay-btn" id="replayBtn">🔊 もういちど聞く</button>';
+  html += '</div><div class="feedback-banner" id="fbBanner"></div><div class="choices" id="choiceWrap"></div>';
+  body.innerHTML = html;
+
+  var speechText = q.text + "。" + q.choices.join("。それとも。") + "。どちらでしょう。";
+  speak(speechText);
+  document.getElementById("replayBtn").addEventListener("click", function(){ speak(speechText); });
+
+  var wrap = document.getElementById("choiceWrap");
+  q.choices.forEach(function(choiceText, i){
+    var b = document.createElement("button");
+    b.className = "choice-btn";
+    b.textContent = choiceText;
+    b.addEventListener("click", function(){
+      if(b.disabled) return;
+      Array.prototype.forEach.call(wrap.children, function(c){ c.disabled = true; });
+      var isCorrect = i === q.correctIndex;
+      var fb = document.getElementById("fbBanner");
+      if(isCorrect){
+        b.classList.add("correct");
+        fb.textContent = "◯ そうですね！"; fb.className = "feedback-banner good";
+        soundCorrect(); speak("そうですね"); vibrate([25]); celebrateCorrect();
+      } else if(ctx.mode === "standard"){
+        b.classList.add("wrong");
+        wrap.children[q.correctIndex].classList.add("correct");
+        fb.textContent = "正しくは「"+q.choices[q.correctIndex]+"」でした";
+        fb.className = "feedback-banner bad";
+        soundWrong(); speak(fb.textContent);
+      } else {
+        b.classList.add("gentle");
+        wrap.children[q.correctIndex].classList.add("correct");
+        fb.textContent = "「"+q.choices[q.correctIndex]+"」でしたね。いっしょに覚えましょう";
+        fb.className = "feedback-banner gentle";
+        soundGentle(); speak("「"+q.choices[q.correctIndex]+"」でしたね");
+      }
+      setTimeout(function(){ onAnswer(isCorrect); }, ctx.mode==="standard" ? 1100 : 1400);
+    });
+    wrap.appendChild(b);
+  });
+}
+
+/* ---- モジュール1：きょうのこと（見当識） ---- */
+function renderClockSVG(hour){
+  var h = hour % 12;
+  var angle = h * 30 - 90;
+  var rad = angle * Math.PI/180;
+  var x2 = 60 + 32*Math.cos(rad), y2 = 60 + 32*Math.sin(rad);
+  return '<svg width="140" height="140" viewBox="0 0 120 120">'+
+    '<circle cx="60" cy="60" r="55" fill="#fff" stroke="#3A2E22" stroke-width="4"/>'+
+    [0,1,2,3,4,5,6,7,8,9,10,11].map(function(n){
+      var a=(n*30-90)*Math.PI/180; var x1=60+46*Math.cos(a), y1=60+46*Math.sin(a), x2b=60+52*Math.cos(a), y2b=60+52*Math.sin(a);
+      return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2b+'" y2="'+y2b+'" stroke="#3A2E22" stroke-width="3"/>';
+    }).join("")+
+    '<line x1="60" y1="60" x2="'+x2+'" y2="'+y2+'" stroke="#B33A3A" stroke-width="6" stroke-linecap="round"/>'+
+    '<line x1="60" y1="60" x2="60" y2="20" stroke="#3A2E22" stroke-width="4" stroke-linecap="round"/>'+
+    '<circle cx="60" cy="60" r="5" fill="#3A2E22"/>'+
+    '</svg>';
+}
+function makeClockQuestion(mode){
+  var hour = Math.floor(Math.random()*12)+1;
+  var svg = renderClockSVG(hour);
+  if(mode==="standard"){
+    var pool=[]; for(var h=1;h<=12;h++) if(h!==hour) pool.push(h);
+    var choicesNum = pickN(pool,3); choicesNum.push(hour); choicesNum = shuffle(choicesNum);
+    return {text:"時計は何時を指しているでしょう？", svg:svg, choices:choicesNum.map(function(x){return x+"じ";}), correctIndex:choicesNum.indexOf(hour)};
+  } else {
+    var farHour = ((hour+5)%12)+1;
+    var choices2 = shuffle([hour, farHour]);
+    return {text:"時計は何時を指しているでしょう？", svg:svg, choices:choices2.map(function(x){return x+"じ";}), correctIndex:choices2.indexOf(hour)};
+  }
+}
+var MOD1 = {
+  meta:{name:"きょうのこと"},
+  setup:function(mode){
+    var now = new Date();
+    var qs = [];
+    var seasons = ["春","夏","秋","冬"];
+    var correctSeason = seasonOf(now.getMonth()+1);
+    if(mode==="standard"){
+      qs.push({text:"今の季節はどれでしょう？", choices:shuffle(seasons), correctIndex:-1, emoji:"🌤️"});
+      qs[0].correctIndex = qs[0].choices.indexOf(correctSeason);
+
+      var wdAll = WEEKDAYS.slice();
+      var correctWd = WEEKDAYS[now.getDay()];
+      var wdChoices = pickN(wdAll.filter(function(w){return w!==correctWd;}),3); wdChoices.push(correctWd); wdChoices = shuffle(wdChoices);
+      qs.push({text:"今日は何曜日でしょう？", choices:wdChoices.map(function(w){return w+"曜日";}), correctIndex:wdChoices.indexOf(correctWd), emoji:"🗓️"});
+
+      var month = now.getMonth()+1;
+      var monthPool=[]; for(var m=1;m<=12;m++) if(m!==month) monthPool.push(m);
+      var monthChoices = pickN(monthPool,3); monthChoices.push(month); monthChoices = shuffle(monthChoices);
+      qs.push({text:"今は何月でしょう？", choices:monthChoices.map(function(x){return x+"月";}), correctIndex:monthChoices.indexOf(month), emoji:"📆"});
+
+      var day = now.getDate();
+      var dayPool=[]; for(var d=1;d<=28;d++) if(Math.abs(d-day)>1) dayPool.push(d);
+      var dayChoices = pickN(dayPool,3); dayChoices.push(day); dayChoices = shuffle(dayChoices);
+      qs.push({text:"今日は何日でしょう？", choices:dayChoices.map(function(x){return x+"日";}), correctIndex:dayChoices.indexOf(day), emoji:"🔢"});
+
+      var tods = ["朝","昼","夕方","夜"];
+      var correctTod = timeOfDayOf(now.getHours());
+      var todChoices = shuffle(tods);
+      qs.push({text:"今はだいたい何時ごろでしょう？", choices:todChoices, correctIndex:todChoices.indexOf(correctTod), emoji:"⏰"});
+
+      qs.push(makeClockQuestion(mode));
+    } else {
+      var otherSeasons = seasons.filter(function(s){return s!==correctSeason;});
+      var seasonChoices = shuffle([correctSeason, otherSeasons[Math.floor(Math.random()*otherSeasons.length)]]);
+      qs.push({text:"今の季節はどちらでしょう？", choices:seasonChoices, correctIndex:seasonChoices.indexOf(correctSeason), emoji:"🌤️"});
+
+      var correctWd2 = WEEKDAYS[now.getDay()];
+      var otherWd = WEEKDAYS.filter(function(w){return w!==correctWd2;});
+      var wdPick = otherWd[Math.floor(Math.random()*otherWd.length)];
+      var wdChoices2 = shuffle([correctWd2, wdPick]).map(function(w){return w+"曜日";});
+      qs.push({text:"今日は何曜日でしょう？", choices:wdChoices2, correctIndex:wdChoices2.indexOf(correctWd2+"曜日"), emoji:"🗓️"});
+
+      var tods2 = ["朝","昼","夕方","夜"];
+      var correctTod2 = timeOfDayOf(now.getHours());
+      var otherTods = tods2.filter(function(t){return t!==correctTod2;});
+      var todChoices2 = shuffle([correctTod2, otherTods[Math.floor(Math.random()*otherTods.length)]]);
+      qs.push({text:"今はだいたい何時ごろでしょう？", choices:todChoices2, correctIndex:todChoices2.indexOf(correctTod2), emoji:"⏰"});
+
+      qs.push(makeClockQuestion(mode));
+    }
+    return {questions: qs};
+  },
+  renderStep:function(ctx){
+    var qs = ctx.data.questions;
+    if(ctx.idx >= qs.length){ finishModule(); return; }
+    ctx.total = qs.length;
+    renderChoiceQuestion(ctx, qs[ctx.idx], function(isCorrect){ if(isCorrect) ctx.correct++; ctx.idx++; MOD1.renderStep(ctx); });
+  }
+};
+
+/* ---- モジュール2：むかし懐かしクイズ ---- */
+var NATSUKASHI_POOL = [
+  {emoji:"☎️", name:"黒電話"}, {emoji:"🪣", name:"たらい"}, {emoji:"🏮", name:"提灯"}, {emoji:"🪭", name:"うちわ"},
+  {emoji:"🎐", name:"風鈴"}, {emoji:"🧮", name:"そろばん"}, {emoji:"📻", name:"ラジオ"}, {emoji:"🎋", name:"七夕"},
+  {emoji:"🎍", name:"お正月飾り"}, {emoji:"🎑", name:"お月見"}, {emoji:"👹", name:"節分"}, {emoji:"🧧", name:"お年玉袋"},
+  {emoji:"🪁", name:"たこ"}, {emoji:"🎏", name:"こいのぼり"}, {emoji:"🎇", name:"線香花火"}, {emoji:"🍡", name:"だんご"},
+  {emoji:"🛁", name:"五右衛門風呂"}, {emoji:"🪡", name:"針仕事"}, {emoji:"🧵", name:"糸巻き"}, {emoji:"🏺", name:"かめ"},
+  {emoji:"🕯️", name:"ろうそく"}, {emoji:"🥁", name:"太鼓"}, {emoji:"🦗", name:"すず虫"}, {emoji:"🌾", name:"稲刈り"}
+];
+var MOD2 = {
+  meta:{name:"むかし懐かしクイズ"},
+  setup:function(mode){
+    var qCount = mode==="standard" ? 5 : 3;
+    var distractorCount = mode==="standard" ? 3 : 1;
+    var picks = pickN(NATSUKASHI_POOL, qCount);
+    var qs = picks.map(function(item){
+      var distractors = pickN(NATSUKASHI_POOL.filter(function(x){return x.name!==item.name;}),distractorCount).map(function(x){return x.name;});
+      var choices = shuffle(distractors.concat([item.name]));
+      return {text:"これは何でしょう？", emoji:item.emoji, choices:choices, correctIndex:choices.indexOf(item.name)};
+    });
+    return {questions:qs};
+  },
+  renderStep:function(ctx){
+    var qs = ctx.data.questions;
+    if(ctx.idx >= qs.length){ finishModule(); return; }
+    ctx.total = qs.length;
+    renderChoiceQuestion(ctx, qs[ctx.idx], function(isCorrect){ if(isCorrect) ctx.correct++; ctx.idx++; MOD2.renderStep(ctx); });
+  }
+};
+
+/* ---- モジュール3：おぼえてクイズ ---- */
+var MEMORY_POOL = [
+  {emoji:"🍎",name:"りんご"},{emoji:"🍌",name:"バナナ"},{emoji:"🍊",name:"みかん"},{emoji:"🥕",name:"にんじん"},
+  {emoji:"🍆",name:"なす"},{emoji:"🐟",name:"さかな"},{emoji:"☂️",name:"かさ"},{emoji:"👓",name:"めがね"},
+  {emoji:"⏰",name:"とけい"},{emoji:"✂️",name:"はさみ"},{emoji:"📮",name:"ポスト"},{emoji:"🚲",name:"じてんしゃ"},
+  {emoji:"👞",name:"くつ"},{emoji:"🧦",name:"くつした"},{emoji:"🎩",name:"ぼうし"},{emoji:"🔑",name:"かぎ"},
+  {emoji:"🍞",name:"パン"},{emoji:"🥛",name:"ぎゅうにゅう"},{emoji:"🧣",name:"マフラー"},{emoji:"🧤",name:"てぶくろ"},
+  {emoji:"🪥",name:"はぶらし"},{emoji:"🧴",name:"せっけん"},{emoji:"🍵",name:"おちゃ"},{emoji:"🚗",name:"くるま"}
+];
+var MOD3 = {
+  meta:{name:"おぼえてクイズ"},
+  setup:function(mode){
+    if(mode==="standard"){
+      var correctItems = pickN(MEMORY_POOL,5);
+      var distractors = pickN(MEMORY_POOL.filter(function(x){return correctItems.indexOf(x)===-1;}),3);
+      var shownAll = shuffle(correctItems.concat(distractors));
+      return {mode:"standard", phase:"memorize", correctItems:correctItems, allItems:shownAll, selected:[], seconds:12};
+    } else {
+      var correctItems2 = pickN(MEMORY_POOL,3);
+      var distractors2 = pickN(MEMORY_POOL.filter(function(x){return correctItems2.indexOf(x)===-1;}),2);
+      var allItems2 = shuffle(correctItems2.concat(distractors2));
+      return {mode:"easy", phase:"memorize", correctItems:correctItems2, allItems:allItems2, idx:0, score:0};
+    }
+  },
+  renderStep:function(ctx){
+    var body = document.getElementById("moduleBody");
+    document.getElementById("qCounter").textContent = "";
+    if(ctx.data.mode === "standard"){
+      if(ctx.data.phase==="memorize"){
+        var grid = '<div class="memory-timer">この5つを覚えてください（残り <span id="memTimer">'+ctx.data.seconds+'</span> 秒）</div><div class="memory-grid">';
+        ctx.data.correctItems.forEach(function(it){ grid += '<div class="memory-item"><div class="moji">'+it.emoji+'</div><div class="lbl">'+it.name+'</div></div>'; });
+        grid += '</div>';
+        body.innerHTML = grid;
+        speak("この5つを覚えてください。"+ctx.data.correctItems.map(function(it){return it.name;}).join("、"));
+        var timer = setInterval(function(){
+          ctx.data.seconds--;
+          if(!document.getElementById("memTimer")) { clearInterval(timer); return; }
+          document.getElementById("memTimer").textContent = ctx.data.seconds;
+          if(ctx.data.seconds<=0){ clearInterval(timer); ctx.data.phase = "recall"; MOD3.renderStep(ctx); }
+        },1000);
+      } else if(ctx.data.phase==="recall"){
+        var html = '<div class="question-card"><div class="qtext">さっき出てきたものを、全部選んでください</div></div><div class="memory-grid" id="recallGrid"></div><button class="big-btn" id="memSubmitBtn">これで決定する</button>';
+        body.innerHTML = html;
+        speak("さっき出てきたものを、全部選んでください");
+        var rg = document.getElementById("recallGrid");
+        ctx.data.allItems.forEach(function(it){
+          var d = document.createElement("div");
+          d.className = "memory-item";
+          d.innerHTML = '<div class="moji">'+it.emoji+'</div><div class="lbl">'+it.name+'</div>';
+          d.addEventListener("click", function(){
+            var idx = ctx.data.selected.indexOf(it.name);
+            if(idx>=0){ ctx.data.selected.splice(idx,1); d.classList.remove("selected"); }
+            else { ctx.data.selected.push(it.name); d.classList.add("selected"); }
+          });
+          rg.appendChild(d);
+        });
+        document.getElementById("memSubmitBtn").addEventListener("click", function(){
+          var correctNames = ctx.data.correctItems.map(function(x){return x.name;});
+          var hit = ctx.data.selected.filter(function(n){return correctNames.indexOf(n)>=0;}).length;
+          var miss = ctx.data.selected.filter(function(n){return correctNames.indexOf(n)<0;}).length;
+          var score = Math.max(0, hit-miss);
+          ctx.correct = score; ctx.total = 5;
+          if(score>=4){ soundCorrect(); vibrate([25]); celebrateCorrect(); } else soundWrong();
+          finishModule();
+        });
+      }
+    } else {
+      if(ctx.data.phase==="memorize"){
+        var names = ctx.data.correctItems.map(function(it){return it.name;}).join("、");
+        speak("これから出てくる"+ctx.data.correctItems.length+"つを、覚えてくださいね。"+names);
+        var grid2 = '<div class="memory-grid">';
+        ctx.data.correctItems.forEach(function(it){ grid2 += '<div class="memory-item"><div class="moji">'+it.emoji+'</div><div class="lbl">'+it.name+'</div></div>'; });
+        grid2 += '</div><button class="big-btn" id="memNextBtn">おぼえたら つぎへ</button>';
+        body.innerHTML = grid2;
+        document.getElementById("memNextBtn").addEventListener("click", function(){ ctx.data.phase = "recall"; ctx.data.idx = 0; MOD3.renderStep(ctx); });
+      } else if(ctx.data.phase==="recall"){
+        if(ctx.data.idx >= ctx.data.allItems.length){ ctx.correct = ctx.data.score; ctx.total = ctx.data.allItems.length; finishModule(); return; }
+        var it = ctx.data.allItems[ctx.data.idx];
+        speak(it.name+"。これは、さっき出てきましたか？");
+        body.innerHTML =
+          '<div class="question-card recall-card"><div class="moji">'+it.emoji+'</div><div class="lbl">'+it.name+'</div><div class="qtext" style="margin-top:10px;">さっき出てきましたか？</div></div>'+
+          '<div class="feedback-banner" id="fbBanner"></div>'+
+          '<div class="yesno-row"><button class="big-btn yesno" id="yesBtn">はい</button><button class="big-btn yesno secondary" id="noBtn">いいえ</button></div>';
+        var isShown = ctx.data.correctItems.some(function(c){return c.name===it.name;});
+        function answer(saidYes){
+          document.getElementById("yesBtn").disabled = true; document.getElementById("noBtn").disabled = true;
+          var correct = (saidYes===isShown);
+          var fb = document.getElementById("fbBanner");
+          if(correct){
+            ctx.data.score++; fb.textContent = "◯ そうですね！"; fb.className = "feedback-banner good"; soundCorrect(); speak("そうですね"); vibrate([25]); celebrateCorrect();
+          } else {
+            fb.textContent = isShown ? "さっき出てきていましたね" : "さっきは出てきていませんでしたね";
+            fb.className = "feedback-banner gentle"; soundGentle(); speak(fb.textContent);
+          }
+          setTimeout(function(){ ctx.data.idx++; MOD3.renderStep(ctx); }, 1400);
+        }
+        document.getElementById("yesBtn").addEventListener("click", function(){ answer(true); });
+        document.getElementById("noBtn").addEventListener("click", function(){ answer(false); });
+      }
+    }
+  }
+};
+
+/* ---- モジュール4：ちゅういトレーニング ---- */
+var MOD4 = {
+  meta:{name:"ちゅういトレーニング"},
+  setup:function(mode){
+    if(mode==="standard"){
+      var count = 8; var nums=[]; for(var i=1;i<=count;i++) nums.push(i);
+      return {mode:"standard", count:count, nums:nums, next:1, mistakes:0, startedAt:null};
+    } else {
+      var rounds = [];
+      for(var r=0;r<3;r++){
+        var target = Math.floor(Math.random()*8)+1;
+        var pool=[]; for(var n=1;n<=9;n++) if(n!==target) pool.push(n);
+        var distractors = pickN(pool,2);
+        var candidates = shuffle([target].concat(distractors));
+        rounds.push({target:target, candidates:candidates});
+      }
+      return {mode:"easy", rounds:rounds, idx:0};
+    }
+  },
+  renderStep:function(ctx){
+    if(ctx.data.mode==="standard"){
+      var body = document.getElementById("moduleBody");
+      document.getElementById("qCounter").textContent = "";
+      body.innerHTML = '<div class="attn-status" id="attnStatus">1から'+ctx.data.count+'まで、じゅんばんにタッチしてください</div><div class="attention-field" id="attnField"></div>';
+      speak("1から"+ctx.data.count+"まで、じゅんばんにタッチしてください");
+      var field = document.getElementById("attnField");
+      var fw = field.clientWidth, fh = field.clientHeight;
+      var cols = 4, rows = Math.ceil(ctx.data.count/cols);
+      var cellW = fw/cols, cellH = fh/rows;
+      var positions = shuffle(ctx.data.nums.map(function(n,i){return i;}));
+      ctx.data.nums.forEach(function(n, i){
+        var slot = positions[i]; var col = slot % cols, row = Math.floor(slot/cols);
+        var jitterX = (Math.random()*0.3-0.15)*cellW, jitterY = (Math.random()*0.3-0.15)*cellH;
+        var x = Math.max(4, Math.min(fw-62, col*cellW + cellW/2 - 29 + jitterX));
+        var y = Math.max(4, Math.min(fh-62, row*cellH + cellH/2 - 29 + jitterY));
+        var node = document.createElement("div");
+        node.className = "num-node"; node.textContent = n;
+        node.style.left = x+"px"; node.style.top = y+"px"; node.dataset.num = n;
+        node.addEventListener("click", function(){
+          if(node.classList.contains("done")) return;
+          if(ctx.data.startedAt===null) ctx.data.startedAt = Date.now();
+          if(parseInt(node.dataset.num,10) === ctx.data.next){
+            node.classList.add("done"); ctx.data.next++; soundCorrect(); vibrate([20]);
+            if(ctx.data.next > ctx.data.count){
+              var scoreOutOf5 = Math.max(0, 5 - Math.min(4, Math.floor(ctx.data.mistakes/2)));
+              ctx.correct = scoreOutOf5; ctx.total = 5;
+              celebrateCorrect();
+              setTimeout(finishModule, 500);
+            } else {
+              document.getElementById("attnStatus").textContent = "次は「"+ctx.data.next+"」をタッチしてください";
+              speak("次は"+ctx.data.next);
+            }
+          } else {
+            ctx.data.mistakes++; soundWrong();
+            node.style.transition = "transform 0.15s"; node.style.transform = "translateX(6px)";
+            setTimeout(function(){ node.style.transform=""; },150);
+          }
+        });
+        field.appendChild(node);
+      });
+    } else {
+      if(ctx.data.idx >= ctx.data.rounds.length){ ctx.total = ctx.data.rounds.length; finishModule(); return; }
+      document.getElementById("qCounter").textContent = "問題 "+(ctx.data.idx+1)+" / "+ctx.data.rounds.length;
+      var round = ctx.data.rounds[ctx.data.idx];
+      var body2 = document.getElementById("moduleBody");
+      body2.innerHTML =
+        '<div class="match-target"><div class="qtext">この数字とおなじものをさがして、タッチしてください</div><div class="num">'+round.target+'</div></div>'+
+        '<div class="feedback-banner" id="fbBanner"></div><div class="match-row" id="matchRow"></div>';
+      speak("この数字と同じものを、タッチしてください。"+round.target);
+      var row = document.getElementById("matchRow");
+      round.candidates.forEach(function(n){
+        var node = document.createElement("div");
+        node.className = "match-node"; node.textContent = n;
+        node.addEventListener("click", function(){
+          if(node.dataset.done) return;
+          Array.prototype.forEach.call(row.children, function(c){ c.dataset.done = "1"; });
+          var fb = document.getElementById("fbBanner");
+          if(n === round.target){
+            node.classList.add("correct"); fb.textContent = "◯ そうですね！"; fb.className = "feedback-banner good"; soundCorrect(); speak("そうですね"); vibrate([25]); celebrateCorrect(); ctx.correct++;
+          } else {
+            node.classList.add("gentle");
+            Array.prototype.forEach.call(row.children, function(c){ if(parseInt(c.textContent,10)===round.target) c.classList.add("correct"); });
+            fb.textContent = "こちらが「"+round.target+"」でしたね"; fb.className = "feedback-banner gentle"; soundGentle(); speak(fb.textContent);
+          }
+          setTimeout(function(){ ctx.data.idx++; MOD4.renderStep(ctx); }, 1400);
+        });
+        row.appendChild(node);
+      });
+    }
+  }
+};
+
+/* ---- モジュール5：けいさんトレーニング（計算に特化） ---- */
+function dots(n){ var a=[]; for(var i=0;i<n;i++) a.push("●"); return a.join(" "); }
+function makeCalcQuestion(mode){
+  if(mode==="standard"){
+    var a = Math.floor(Math.random()*9)+1, b = Math.floor(Math.random()*9)+1;
+    var isAdd = Math.random()<0.6; var text, ans;
+    if(isAdd){ text = a+" ＋ "+b+" ＝ ？"; ans = a+b; } else { if(b>a){var t=a;a=b;b=t;} text = a+" － "+b+" ＝ ？"; ans = a-b; }
+    var pool=[ans]; while(pool.length<4){ var d = ans + (Math.floor(Math.random()*5)-2); if(d>=0 && pool.indexOf(d)===-1) pool.push(d); }
+    var choices = shuffle(pool).map(String);
+    return {text:text, choices:choices, correctIndex:choices.indexOf(String(ans)), emoji:"🧮"};
+  } else {
+    var a2 = Math.floor(Math.random()*3)+1, b2 = Math.floor(Math.random()*2)+1;
+    var ans2 = a2+b2;
+    var wrong = ans2===1 ? ans2+1 : (Math.random()<0.5? ans2-1: ans2+1);
+    var choices2 = shuffle([String(ans2), String(wrong)]);
+    return {text: dots(a2)+"　と　"+dots(b2)+"　で、なんこ？", choices:choices2, correctIndex:choices2.indexOf(String(ans2)), emoji:"🧮"};
+  }
+}
+function makeChangeQuestion(mode){
+  var prices = [80,100,150,200,250,300,350,400,450,500,600,700,800];
+  var price = prices[Math.floor(Math.random()*prices.length)];
+  var paidOptions = mode==="standard" ? [500,1000] : [100,500];
+  var paid = paidOptions.find(function(p){return p>price;}) || 1000;
+  var change = paid - price;
+  var pool = [change];
+  while(pool.length < (mode==="standard"?4:2)){
+    var d = change + (Math.floor(Math.random()*4)-2)*10;
+    if(d>=0 && pool.indexOf(d)===-1) pool.push(d);
+  }
+  var choices = shuffle(pool).map(function(n){return n+"円";});
+  return {
+    text: price+"円のお買い物で、"+paid+"円出しました。おつりはいくらでしょう？",
+    choices: choices, correctIndex: choices.indexOf(change+"円"), emoji:"💴"
+  };
+}
+var MOD5 = {
+  meta:{name:"けいさんトレーニング"},
+  setup:function(mode){
+    var qs = mode==="standard"
+      ? [makeCalcQuestion(mode), makeCalcQuestion(mode), makeChangeQuestion(mode), makeCalcQuestion(mode), makeChangeQuestion(mode)]
+      : [makeCalcQuestion(mode), makeChangeQuestion(mode), makeCalcQuestion(mode)];
+    return {questions: qs};
+  },
+  renderStep:function(ctx){
+    var qs = ctx.data.questions;
+    if(ctx.idx >= qs.length){ finishModule(); return; }
+    ctx.total = qs.length;
+    renderChoiceQuestion(ctx, qs[ctx.idx], function(isCorrect){ if(isCorrect) ctx.correct++; ctx.idx++; MOD5.renderStep(ctx); });
+  }
+};
+
+/* ---- モジュール6：みつけてクイズ（視覚認知） ---- */
+var FIND_PAIRS = [
+  {base:"🍎",diff:"🍐"}, {base:"🐶",diff:"🐱"}, {base:"☀️",diff:"⭐"}, {base:"🌸",diff:"🍀"},
+  {base:"🔴",diff:"🔵"}, {base:"🎵",diff:"🎯"}, {base:"🐟",diff:"🐦"}, {base:"🍊",diff:"🍋"},
+  {base:"⚫",diff:"⚪"}, {base:"🌙",diff:"⭐"}
+];
+var MOD6 = {
+  meta:{name:"みつけてクイズ"},
+  setup:function(mode){
+    var gridSize = mode==="standard" ? 9 : 4;
+    var roundCount = mode==="standard" ? 5 : 3;
+    var rounds = [];
+    for(var i=0;i<roundCount;i++){
+      var pair = FIND_PAIRS[Math.floor(Math.random()*FIND_PAIRS.length)];
+      var oddIndex = Math.floor(Math.random()*gridSize);
+      rounds.push({pair:pair, oddIndex:oddIndex, gridSize:gridSize});
+    }
+    return {mode:mode, rounds:rounds, idx:0};
+  },
+  renderStep:function(ctx){
+    if(ctx.data.idx >= ctx.data.rounds.length){ ctx.total = ctx.data.rounds.length; finishModule(); return; }
+    document.getElementById("qCounter").textContent = "問題 "+(ctx.data.idx+1)+" / "+ctx.data.rounds.length;
+    var round = ctx.data.rounds[ctx.data.idx];
+    var body = document.getElementById("moduleBody");
+    var gridClass = round.gridSize===9 ? "g9" : "g4";
+    body.innerHTML =
+      '<div class="question-card"><div class="qtext">まわりと違うものを、1つ見つけてタッチしてください</div></div>'+
+      '<div class="feedback-banner" id="fbBanner"></div>'+
+      '<div class="find-grid '+gridClass+'" id="findGrid"></div>';
+    speak("まわりと違うものを、1つ見つけてタッチしてください");
+    var grid = document.getElementById("findGrid");
+    for(var i=0;i<round.gridSize;i++){
+      var tile = document.createElement("div");
+      tile.className = "find-tile";
+      tile.textContent = (i===round.oddIndex) ? round.pair.diff : round.pair.base;
+      tile.dataset.idx = i;
+      tile.addEventListener("click", function(idx, el){
+        return function(){
+          if(grid.dataset.done) return;
+          grid.dataset.done = "1";
+          var fb = document.getElementById("fbBanner");
+          var correct = (idx === round.oddIndex);
+          if(correct){
+            el.classList.add("correct");
+            fb.textContent = "◯ そうですね！"; fb.className = "feedback-banner good";
+            soundCorrect(); speak("そうですね"); vibrate([25]); celebrateCorrect();
+            ctx.correct++;
+          } else {
+            var oddEl = grid.children[round.oddIndex];
+            if(ctx.data.mode === "standard"){
+              el.classList.add("wrong");
+              oddEl.classList.add("correct");
+              fb.textContent = "こちらが違うものでした"; fb.className = "feedback-banner bad";
+              soundWrong(); speak(fb.textContent);
+            } else {
+              el.classList.add("gentle");
+              oddEl.classList.add("correct");
+              fb.textContent = "こちらが違うものでしたね"; fb.className = "feedback-banner gentle";
+              soundGentle(); speak(fb.textContent);
+            }
+          }
+          setTimeout(function(){ ctx.data.idx++; MOD6.renderStep(ctx); }, ctx.data.mode==="standard" ? 1100 : 1400);
+        };
+      }(i, tile));
+      grid.appendChild(tile);
+    }
+  }
+};
+
+/* ---- モジュール7：ことば・はんたいことば（言語） ---- */
+var CATEGORY_WORDS = [
+  {word:"りんご", cat:"くだもの", other:"やさい"},{word:"みかん", cat:"くだもの", other:"どうぶつ"},{word:"ぶどう", cat:"くだもの", other:"のりもの"},
+  {word:"にんじん", cat:"やさい", other:"くだもの"},{word:"きゅうり", cat:"やさい", other:"どうぶつ"},{word:"トマト", cat:"やさい", other:"のりもの"},
+  {word:"いぬ", cat:"どうぶつ", other:"やさい"},{word:"ねこ", cat:"どうぶつ", other:"のりもの"},{word:"うま", cat:"どうぶつ", other:"くだもの"},
+  {word:"でんしゃ", cat:"のりもの", other:"どうぶつ"},{word:"バス", cat:"のりもの", other:"やさい"},{word:"ひこうき", cat:"のりもの", other:"くだもの"}
+];
+var CATS = ["くだもの","やさい","どうぶつ","のりもの"];
+var ANTONYM_PAIRS = [
+  {word:"おおきい", opp:"ちいさい"}, {word:"あつい", opp:"さむい"}, {word:"あかるい", opp:"くらい"},
+  {word:"たかい", opp:"ひくい"}, {word:"はやい", opp:"おそい"}, {word:"うえ", opp:"した"},
+  {word:"あさ", opp:"よる"}, {word:"あたらしい", opp:"ふるい"}, {word:"おもい", opp:"かるい"},
+  {word:"ながい", opp:"みじかい"}
+];
+function makeCatQuestion(mode){
+  var item = CATEGORY_WORDS[Math.floor(Math.random()*CATEGORY_WORDS.length)];
+  if(mode==="standard"){
+    var choices = shuffle(CATS);
+    return {text:'「'+item.word+'」は、どのなかまでしょう？', choices:choices, correctIndex:choices.indexOf(item.cat), emoji:"🗂️"};
+  } else {
+    var choices2 = shuffle([item.cat, item.other]);
+    return {text:'「'+item.word+'」は、どちらのなかまでしょう？', choices:choices2, correctIndex:choices2.indexOf(item.cat), emoji:"🗂️"};
+  }
+}
+function makeAntonymQuestion(mode){
+  var pair = ANTONYM_PAIRS[Math.floor(Math.random()*ANTONYM_PAIRS.length)];
+  var distractorCount = mode==="standard" ? 3 : 1;
+  var distractors = pickN(ANTONYM_PAIRS.filter(function(p){return p.word!==pair.word;}), distractorCount).map(function(p){return p.opp;});
+  var choices = shuffle(distractors.concat([pair.opp]));
+  return {text:'「'+pair.word+'」の反対の意味の言葉はどれでしょう？', choices:choices, correctIndex:choices.indexOf(pair.opp), emoji:"📝"};
+}
+var MOD7 = {
+  meta:{name:"ことば・はんたいことば"},
+  setup:function(mode){
+    var qs = mode==="standard"
+      ? [makeAntonymQuestion(mode), makeCatQuestion(mode), makeAntonymQuestion(mode), makeCatQuestion(mode), makeAntonymQuestion(mode)]
+      : [makeAntonymQuestion(mode), makeCatQuestion(mode), makeAntonymQuestion(mode)];
+    return {questions: qs};
+  },
+  renderStep:function(ctx){
+    var qs = ctx.data.questions;
+    if(ctx.idx >= qs.length){ finishModule(); return; }
+    ctx.total = qs.length;
+    renderChoiceQuestion(ctx, qs[ctx.idx], function(isCorrect){ if(isCorrect) ctx.correct++; ctx.idx++; MOD7.renderStep(ctx); });
+  }
+};
+
+/* ---- モジュール8：きりかえトレーニング（実行機能） ---- */
+var MOD8 = {
+  meta:{name:"きりかえトレーニング"},
+  setup:function(mode){
+    var roundCount = mode==="standard" ? 5 : 3;
+    var rounds = [];
+    for(var i=0;i<roundCount;i++){
+      var color = Math.random()<0.5 ? "blue" : "red";
+      if(mode==="standard"){
+        var a = Math.floor(Math.random()*20)+1, b;
+        do{ b = Math.floor(Math.random()*20)+1; }while(b===a);
+        rounds.push({color:color, a:a, b:b});
+      } else {
+        rounds.push({color:color});
+      }
+    }
+    return {mode:mode, rounds:rounds, idx:0};
+  },
+  renderStep:function(ctx){
+    if(ctx.data.idx >= ctx.data.rounds.length){ ctx.total = ctx.data.rounds.length; finishModule(); return; }
+    document.getElementById("qCounter").textContent = "問題 "+(ctx.data.idx+1)+" / "+ctx.data.rounds.length;
+    var round = ctx.data.rounds[ctx.data.idx];
+    var body = document.getElementById("moduleBody");
+    var colorLabel = round.color==="blue" ? "🔵 青" : "🔴 赤";
+    var colorBg = round.color==="blue" ? "var(--m8-bg)" : "var(--m1-bg)";
+    var colorFg = round.color==="blue" ? "var(--m8)" : "var(--m1)";
+    var ruleText, choices, correctIndex, speechText;
+    if(ctx.data.mode==="standard"){
+      var rule = round.color==="blue" ? "大きい数" : "小さい数";
+      var correctVal = round.color==="blue" ? Math.max(round.a, round.b) : Math.min(round.a, round.b);
+      choices = shuffle([round.a, round.b]).map(String);
+      correctIndex = choices.indexOf(String(correctVal));
+      ruleText = colorLabel + " なので「"+rule+"」を選んでください";
+      speechText = ruleText;
+    } else {
+      ruleText = colorLabel + " の時は、〇を選んでください";
+      choices = ["〇","✕"];
+      correctIndex = 0;
+      speechText = ruleText;
+      if(round.color!=="blue"){
+        ruleText = colorLabel + " の時は、✕を選んでください";
+        correctIndex = 1;
+        speechText = ruleText;
+      }
+    }
+    body.innerHTML =
+      '<div class="question-card" style="background:'+colorBg+';"><div class="qtext" style="color:'+colorFg+';">'+ruleText+'</div></div>'+
+      '<div class="feedback-banner" id="fbBanner"></div>'+
+      '<div class="choices" id="choiceWrap"></div>';
+    speak(speechText);
+    var wrap = document.getElementById("choiceWrap");
+    choices.forEach(function(choiceText, i){
+      var b = document.createElement("button");
+      b.className = "choice-btn";
+      b.textContent = choiceText;
+      b.addEventListener("click", function(){
+        if(b.disabled) return;
+        Array.prototype.forEach.call(wrap.children, function(c){ c.disabled = true; });
+        var isCorrect = i === correctIndex;
+        var fb = document.getElementById("fbBanner");
+        if(isCorrect){
+          b.classList.add("correct");
+          fb.textContent = "◯ そうですね！"; fb.className = "feedback-banner good";
+          soundCorrect(); speak("そうですね"); vibrate([25]); celebrateCorrect();
+          ctx.correct++;
+        } else if(ctx.data.mode==="standard"){
+          b.classList.add("wrong");
+          wrap.children[correctIndex].classList.add("correct");
+          fb.textContent = "正しくは「"+choices[correctIndex]+"」でした";
+          fb.className = "feedback-banner bad";
+          soundWrong(); speak(fb.textContent);
+        } else {
+          b.classList.add("gentle");
+          wrap.children[correctIndex].classList.add("correct");
+          fb.textContent = "「"+choices[correctIndex]+"」でしたね";
+          fb.className = "feedback-banner gentle";
+          soundGentle(); speak(fb.textContent);
+        }
+        setTimeout(function(){ ctx.data.idx++; MOD8.renderStep(ctx); }, ctx.data.mode==="standard" ? 1100 : 1400);
+      });
+      wrap.appendChild(b);
+    });
+  }
+};
+
+/* ---- モジュール9：せいかつどうさクイズ（ADL手順・実行機能） ---- */
+var ADL_SEQUENCES = [
+  {name:"はみがき", steps:["はぶらしに歯みがき粉をつける","歯をみがく","口をすすぐ","はぶらしを洗う"]},
+  {name:"てあらい", steps:["じゃぐちをひねる","せっけんをつける","手をこすり洗いする","水で流す"]},
+  {name:"きがえ", steps:["下着を着る","シャツを着る","ズボンをはく","くつしたをはく"]},
+  {name:"おちゃをいれる", steps:["きゅうすに茶葉を入れる","お湯を注ぐ","少し待つ","湯呑みに注ぐ"]},
+  {name:"せんたく", steps:["洗濯物を洗濯機に入れる","洗剤を入れる","スイッチを押す","干す"]}
+];
+function makeAdlQuestion(mode){
+  var seq = ADL_SEQUENCES[Math.floor(Math.random()*ADL_SEQUENCES.length)];
+  var idx = Math.floor(Math.random()*(seq.steps.length-1));
+  var shown = seq.steps.map(function(s,i){ return i===idx+1 ? "？？？" : s; });
+  var text = '「'+seq.name+'」の順番です。①'+shown.map(function(s,i){return (i+1)+"："+s;}).join("　②").replace(/①/,"").trim();
+  var displayList = shown.map(function(s,i){return (i+1)+". "+s;}).join("<br>");
+  var correctAns = seq.steps[idx+1];
+  var distractCount = mode==="standard" ? 3 : 1;
+  var otherSteps = [];
+  ADL_SEQUENCES.forEach(function(s){ s.steps.forEach(function(st){ if(st!==correctAns) otherSteps.push(st); }); });
+  var distractors = pickN(otherSteps, distractCount);
+  var choices = shuffle(distractors.concat([correctAns]));
+  return {
+    text: '「'+seq.name+'」の　？？？　に入るのは、どれでしょう？<br><span style="font-size:15px;color:var(--ink-soft);">'+displayList+'</span>',
+    choices: choices, correctIndex: choices.indexOf(correctAns), emoji:"🪥"
+  };
+}
+var MOD9 = {
+  meta:{name:"せいかつどうさクイズ"},
+  setup:function(mode){
+    var count = mode==="standard" ? 5 : 3;
+    var qs = []; for(var i=0;i<count;i++) qs.push(makeAdlQuestion(mode));
+    return {questions: qs};
+  },
+  renderStep:function(ctx){
+    var qs = ctx.data.questions;
+    if(ctx.idx >= qs.length){ finishModule(); return; }
+    ctx.total = qs.length;
+    renderChoiceQuestion(ctx, qs[ctx.idx], function(isCorrect){ if(isCorrect) ctx.correct++; ctx.idx++; MOD9.renderStep(ctx); });
+  }
+};
+
+/* ---- モジュール10：きいておぼえてクイズ（聴覚性記憶） ---- */
+var MOD10 = {
+  meta:{name:"きいておぼえてクイズ"},
+  setup:function(mode){
+    var count = mode==="standard" ? 4 : 3;
+    var distractCount = mode==="standard" ? 2 : 1;
+    var correctItems = pickN(MEMORY_POOL, count);
+    var distractors = pickN(MEMORY_POOL.filter(function(x){return correctItems.indexOf(x)===-1;}), distractCount);
+    var allItems = shuffle(correctItems.concat(distractors));
+    return {phase:"memorize", correctItems:correctItems, allItems:allItems, idx:0, score:0};
+  },
+  renderStep:function(ctx){
+    var body = document.getElementById("moduleBody");
+    document.getElementById("qCounter").textContent = "";
+    if(ctx.data.phase==="memorize"){
+      var names = ctx.data.correctItems.map(function(it){return it.name;}).join("、");
+      speak("よく聞いて覚えてくださいね。"+names);
+      body.innerHTML =
+        '<div class="question-card"><div class="qmoji">👂</div><div class="qtext">これから読み上げる言葉を、よく聞いて覚えてください</div>'+
+        '<button class="replay-btn" id="listenBtn">🔊 もういちど聞く</button></div>'+
+        '<button class="big-btn" id="memNextBtn">きいたら つぎへ</button>';
+      document.getElementById("listenBtn").addEventListener("click", function(){ speak(names); });
+      document.getElementById("memNextBtn").addEventListener("click", function(){ ctx.data.phase="recall"; ctx.data.idx=0; MOD10.renderStep(ctx); });
+    } else {
+      if(ctx.data.idx >= ctx.data.allItems.length){ ctx.correct = ctx.data.score; ctx.total = ctx.data.allItems.length; finishModule(); return; }
+      var it = ctx.data.allItems[ctx.data.idx];
+      speak(it.name+"。さっき出てきた言葉ですか？");
+      body.innerHTML =
+        '<div class="question-card recall-card"><div class="moji">'+it.emoji+'</div><div class="lbl">'+it.name+'</div>'+
+        '<div class="qtext" style="margin-top:10px;">さっき出てきた言葉ですか？</div></div>'+
+        '<div class="feedback-banner" id="fbBanner"></div>'+
+        '<div class="yesno-row"><button class="big-btn yesno" id="yesBtn">はい</button><button class="big-btn yesno secondary" id="noBtn">いいえ</button></div>';
+      var isShown = ctx.data.correctItems.some(function(c){return c.name===it.name;});
+      function answer(saidYes){
+        document.getElementById("yesBtn").disabled = true; document.getElementById("noBtn").disabled = true;
+        var correct = (saidYes===isShown);
+        var fb = document.getElementById("fbBanner");
+        if(correct){
+          ctx.data.score++; fb.textContent = "◯ あたり！"; fb.className = "feedback-banner good"; soundCorrect(); vibrate([25]); celebrateCorrect();
+        } else {
+          fb.textContent = isShown ? "さっき出てきた言葉でしたね" : "さっきは出てきていませんでしたね";
+          fb.className = "feedback-banner gentle"; soundGentle(); speak(fb.textContent);
+        }
+        setTimeout(function(){ ctx.data.idx++; MOD10.renderStep(ctx); }, 1400);
+      }
+      document.getElementById("yesBtn").addEventListener("click", function(){ answer(true); });
+      document.getElementById("noBtn").addEventListener("click", function(){ answer(false); });
+    }
+  }
+};
+
+/* ---- モジュール11：リズムタッチ（音楽・運動リズム） ---- */
+var MOD11 = {
+  meta:{name:"リズムタッチ"},
+  setup:function(mode){
+    var roundCount = mode==="standard" ? 5 : 3;
+    var cycleMs = mode==="standard" ? 1400 : 2000;
+    var zoneWidth = mode==="standard" ? 16 : 26;
+    return {roundCount:roundCount, cycleMs:cycleMs, zoneWidth:zoneWidth, idx:0, results:[]};
+  },
+  renderStep:function(ctx){
+    if(ctx.data.idx >= ctx.data.roundCount){
+      ctx.total = ctx.data.roundCount;
+      ctx.correct = ctx.data.results.filter(function(r){return r;}).length;
+      finishModule();
+      return;
+    }
+    document.getElementById("qCounter").textContent = "問題 "+(ctx.data.idx+1)+" / "+ctx.data.roundCount;
+    var body = document.getElementById("moduleBody");
+    var zoneStart = 50 - ctx.data.zoneWidth/2;
+    body.innerHTML =
+      '<div class="question-card"><div class="qtext">バーが枠の中に来たタイミングでタップしてください</div></div>'+
+      '<div class="feedback-banner" id="fbBanner"></div>'+
+      '<div class="rhythm-track"><div class="rhythm-zone" style="left:'+zoneStart+'%;width:'+ctx.data.zoneWidth+'%;"></div><div class="rhythm-fill" id="rhythmFill"></div></div>'+
+      '<button class="rhythm-tapbtn" id="rhythmTapBtn">🥁 たたく</button>';
+    speak("タイミングよくタップしてください");
+    var start = Date.now();
+    var cycle = ctx.data.cycleMs;
+    var raf;
+    var tapped = false;
+    function tick(){
+      var elapsed = (Date.now()-start) % cycle;
+      var pct = (elapsed/cycle)*100;
+      var fillEl = document.getElementById("rhythmFill");
+      if(fillEl) fillEl.style.width = pct+"%";
+      if(!tapped){ raf = requestAnimationFrame(tick); ctx.data.rafId = raf; }
+    }
+    raf = requestAnimationFrame(tick);
+    ctx.data.rafId = raf;
+    document.getElementById("rhythmTapBtn").addEventListener("click", function(){
+      if(tapped) return;
+      tapped = true;
+      cancelAnimationFrame(raf);
+      var elapsed = (Date.now()-start) % cycle;
+      var pct = (elapsed/cycle)*100;
+      var hit = Math.abs(pct-50) <= ctx.data.zoneWidth/2;
+      var fb = document.getElementById("fbBanner");
+      ctx.data.results.push(hit);
+      if(hit){
+        fb.textContent = "◯ あたり！"; fb.className = "feedback-banner good";
+        soundCorrect(); vibrate([25]); celebrateCorrect();
+      } else {
+        fb.textContent = "おしい！つぎ、いきましょう"; fb.className = "feedback-banner gentle";
+        soundGentle();
+      }
+      setTimeout(function(){ ctx.data.idx++; MOD11.renderStep(ctx); }, 1200);
+    });
+  }
+};
+
+/* ---- モジュール12：いろさがしクイズ（選択性注意） ---- */
+var COLOR_DEFS = [
+  {name:"あか", css:"#C0533B"}, {name:"あお", css:"#4A6FA5"},
+  {name:"きいろ", css:"#C79A1E"}, {name:"みどり", css:"#6B7F5E"}
+];
+var MOD12 = {
+  meta:{name:"いろさがしクイズ"},
+  setup:function(mode){
+    var gridSize = mode==="standard" ? 9 : 6;
+    var targetCount = mode==="standard" ? 3 : 2;
+    var target = COLOR_DEFS[Math.floor(Math.random()*COLOR_DEFS.length)];
+    var others = COLOR_DEFS.filter(function(c){return c.name!==target.name;});
+    var tiles = [];
+    for(var i=0;i<targetCount;i++) tiles.push(target);
+    while(tiles.length<gridSize){ tiles.push(others[Math.floor(Math.random()*others.length)]); }
+    tiles = shuffle(tiles);
+    return {target:target, tiles:tiles, found:0, wrong:0, targetCount:targetCount};
+  },
+  renderStep:function(ctx){
+    document.getElementById("qCounter").textContent = "";
+    var body = document.getElementById("moduleBody");
+    var gridClass = ctx.data.tiles.length===9 ? "g9" : "g6";
+    body.innerHTML =
+      '<div class="question-card"><div class="qtext">「'+ctx.data.target.name+'」を全部さがして、タッチしてください（'+ctx.data.targetCount+'こ）</div></div>'+
+      '<div class="feedback-banner" id="fbBanner"></div>'+
+      '<div class="color-grid '+gridClass+'" id="colorGrid"></div>';
+    speak('「'+ctx.data.target.name+'」を全部さがして、タッチしてください');
+    var grid = document.getElementById("colorGrid");
+    ctx.data.tiles.forEach(function(tile, i){
+      var d = document.createElement("div");
+      d.className = "color-tile";
+      d.style.background = tile.css;
+      d.addEventListener("click", function(){
+        if(d.classList.contains("found")) return;
+        if(tile.name === ctx.data.target.name){
+          d.classList.add("found");
+          ctx.data.found++;
+          soundCorrect(); vibrate([20]);
+          if(ctx.data.found >= ctx.data.targetCount){
+            celebrateCorrect();
+            ctx.correct = Math.max(0, ctx.data.targetCount - ctx.data.wrong);
+            ctx.total = ctx.data.targetCount;
+            setTimeout(finishModule, 700);
+          }
+        } else {
+          ctx.data.wrong++;
+          soundGentle();
+          d.style.transition = "transform .15s"; d.style.transform = "scale(0.9)";
+          setTimeout(function(){ d.style.transform=""; },150);
+        }
+      });
+      grid.appendChild(d);
+    });
+  }
+};
+
+var MODULE_DEFS = {m1:MOD1, m2:MOD2, m3:MOD3, m4:MOD4, m5:MOD5, m6:MOD6, m7:MOD7, m8:MOD8, m9:MOD9, m10:MOD10, m11:MOD11, m12:MOD12};
+
+/* ---- 家族画面 ---- */
+document.getElementById("toFamilyBtnTop").addEventListener("click", function(){ renderFamily(); showScreen("family"); });
+document.getElementById("familyBackBtn").addEventListener("click", function(){ renderHome(); showScreen("home"); });
+document.getElementById("resetDataBtn").addEventListener("click", function(){
+  if(confirm("これまでの記録をすべて消去します。よろしいですか？")){ DATA = {logs:{}}; saveData(); renderFamily(); }
+});
+
+function renderFamily(){
+  renderBrainGlowCaption("famBrainGlowCaption");
+  renderBadgeShelf("famBadgeShelf");
+  var now = new Date(); var days = 28;
+  var grid = document.getElementById("famCalGrid"); grid.innerHTML = "";
+  var totalSessions = 0, activeDays = 0, totalSeconds = 0;
+  var moduleAgg = {}; MODULES.forEach(function(m){ moduleAgg[m.id] = {correct:0,total:0,days:0}; });
+  var cells = [];
+  for(var i=days-1;i>=0;i--){
+    var d = new Date(now.getTime() - i*86400000);
+    var key = dateKey(d);
+    var log = DATA.logs[key] || {};
+    var cnt = 0;
+    MODULES.forEach(function(m){
+      if(log[m.id] && log[m.id].completed){ cnt++; moduleAgg[m.id].correct += log[m.id].correct; moduleAgg[m.id].total += log[m.id].total; moduleAgg[m.id].days++; }
+    });
+    if(log.session) totalSeconds += log.session.seconds || 0;
+    if(cnt>0){ activeDays++; totalSessions += cnt; }
+    cells.push({d:d, cnt:cnt});
+  }
+  cells.forEach(function(c){
+    var lvl = c.cnt===0? 0 : Math.min(5,c.cnt);
+    var div = document.createElement("div");
+    div.className = "cal-cell" + (lvl>0? " lvl"+lvl : "");
+    div.textContent = c.d.getDate();
+    div.title = (c.d.getMonth()+1)+"/"+c.d.getDate()+" - "+c.cnt+"種目";
+    grid.appendChild(div);
+  });
+  var totalMinutes = Math.round(totalSeconds/60);
+  document.getElementById("famStatRow").innerHTML =
+    '<div class="stat-box"><div class="num">'+activeDays+'</div><div class="lbl">直近28日の取組日数</div></div>'+
+    '<div class="stat-box"><div class="num">'+totalSessions+'</div><div class="lbl">のべ実施回数</div></div>'+
+    '<div class="stat-box"><div class="num">'+totalMinutes+'</div><div class="lbl">直近28日の合計分数</div></div>';
+
+  var actCounts = {}; var actMinutes = {};
+  ACTIVITY_CATALOG.forEach(function(a){ actCounts[a.id]=0; actMinutes[a.id]=0; });
+  cells.forEach(function(c){
+    var log = DATA.logs[dateKey(c.d)];
+    if(log && log.activities){
+      Object.keys(log.activities).forEach(function(id){
+        if(log.activities[id].done){ actCounts[id] = (actCounts[id]||0)+1; actMinutes[id] = (actMinutes[id]||0) + (log.activities[id].minutes||0); }
+      });
+    }
+  });
+  var actChart = document.getElementById("famActivityChart");
+  if(actChart){
+    var topActs = ACTIVITY_CATALOG.filter(function(a){return actCounts[a.id]>0;}).sort(function(a,b){return actCounts[b.id]-actCounts[a.id];}).slice(0,8);
+    if(topActs.length===0){
+      actChart.innerHTML = '<div class="fam-sub">まだ記録がありません。ホーム画面の「運動・活動記録」から記録できます。</div>';
+    } else {
+      actChart.innerHTML = "";
+      var maxCount = Math.max.apply(null, topActs.map(function(a){return actCounts[a.id];}));
+      topActs.forEach(function(a){
+        var pct = Math.round(actCounts[a.id]/maxCount*100);
+        var row = document.createElement("div");
+        row.className = "bar-row";
+        var label = a.name.replace(/\n/g,"");
+        var extra = a.hasDuration ? "（合計"+actMinutes[a.id]+"分）" : "";
+        row.innerHTML = '<div class="bname">'+a.icon+' '+label+'</div><div class="bar-track"><div class="bar-fill" style="width:'+pct+'%;background:var(--m2);"></div></div><div class="bval">'+actCounts[a.id]+'回'+'</div>';
+        actChart.appendChild(row);
+        if(extra){
+          var note = document.createElement("div");
+          note.style.cssText = "font-size:12px;color:var(--ink-soft);margin:-4px 0 8px 4px;";
+          note.textContent = extra;
+          actChart.appendChild(note);
+        }
+      });
+    }
+  }
+  var chart = document.getElementById("famBarChart"); chart.innerHTML = "";
+  MODULES.forEach(function(m){
+    var agg = moduleAgg[m.id];
+    var rate = agg.total>0 ? Math.round(agg.correct/agg.total*100) : null;
+    var row = document.createElement("div");
+    row.className = "bar-row";
+    var pct = rate===null? 0 : rate;
+    row.innerHTML = '<div class="bname">'+m.name+'</div><div class="bar-track"><div class="bar-fill" style="width:'+pct+'%;background:var(--'+m.cls+');"></div></div><div class="bval">'+(rate===null? "―" : rate+"%")+'</div>';
+    chart.appendChild(row);
+  });
+}
+
+/* ---- 起動 ---- */
+updateSpeechBtn();
+renderHome();
+showScreen("home");
+
+})();
+</script>
+</body>
+</html>
